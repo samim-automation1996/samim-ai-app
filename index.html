@@ -44,6 +44,34 @@ const SYS = "তুমি Samim AI। সহজ বাংলায় ছোট 
 let hist = [], KNOW = "";
 const store = { get: k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } },
                 set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+
+const MEM_KEY = "samim_memory";
+const HIST_KEY = "samim_history";
+
+function loadData(key, fallback){
+  try {
+    return JSON.parse(localStorage.getItem(key)) || fallback;
+  } catch(e) {
+    return fallback;
+  }
+}
+
+function saveData(key, value){
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch(e) {}
+}
+
+function getMemory(){
+  return loadData(MEM_KEY, []);
+}
+
+function saveHistory(){
+  saveData(HIST_KEY, hist.slice(-40));
+}
+
+hist = loadData(HIST_KEY, []);
+
 fetch("knowledge.txt").then(r => r.ok ? r.text() : "").then(t => KNOW = t).catch(() => {});
 
 function add(cls, text){
@@ -67,15 +95,41 @@ function speak(t){
 }
 async function ask(q){
   q = q.trim(); if (!q) return;
+
+  const remember = q.match(/^(?:মনে রাখো|মনে রেখো)\s*(.+)$/);
+  if (remember){
+    const memories = getMemory();
+    if (!memories.includes(remember[1])){
+      memories.push(remember[1]);
+      saveData(MEM_KEY, memories);
+    }
+    add("ai", "ঠিক আছে বস! আপনার কথাটি মনে রাখলাম।");
+    setState("idle");
+    return;
+  }
+
+  if (/আমার সম্পর্কে.*(কি|কী).*মনে আছে|আমার সম্পর্কে.*মনে রেখেছ|^(কি|কী) মনে আছে/.test(q)){
+    const memories = getMemory();
+    add("ai", memories.length
+      ? "বস, আপনার সম্পর্কে আমার মনে আছে:\n" + memories.map((x,i)=>(i+1)+". "+x).join("\n")
+      : "বস, এখনো কোনো তথ্য Memory-তে সেভ করা হয়নি।");
+    setState("idle");
+    return;
+  }
+
   if (!store.get("gkey")){
     const k = prompt("আপনার Gemini API key দিন (শুধু এই ফোনে সেভ থাকবে):");
     if (!k) return;
     store.set("gkey", k.trim());
   }
-  add("me", q); hist.push({ role: "user", parts: [{ text: q }] }); setState("think");
+  add("me", q); hist.push({ role: "user", parts: [{ text: q }] }); saveHistory(); setState("think");
   try {
     let c = hist.slice(-10); if (c[0].role === "model") c = c.slice(1);
-    const sys = SYS + (KNOW ? "\n\nAI সম্পর্কিত প্রশ্নে এই জ্ঞান ব্যবহার করবে:\n" + KNOW : "");
+    const memories = getMemory();
+    const memText = memories.length
+      ? "\n\nবসের সংরক্ষিত Memory:\n" + memories.map(x => "- " + x).join("\n")
+      : "";
+    const sys = SYS + memText + (KNOW ? "\n\nAI সম্পর্কিত প্রশ্নে এই জ্ঞান ব্যবহার করবে:\n" + KNOW : "");
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": store.get("gkey") },
@@ -84,10 +138,10 @@ async function ask(q){
     const d = await r.json();
     if (!r.ok) throw new Error((d.error && d.error.message) || r.status);
     const a = d.candidates[0].content.parts[0].text;
-    hist.push({ role: "model", parts: [{ text: a }] });
+    hist.push({ role: "model", parts: [{ text: a }] }); saveHistory();
     add("ai", clean(a)); speak(a);
   } catch(e){
-    hist.pop(); add("ai", "সমস্যা হয়েছে: " + e.message); setState("idle");
+    hist.pop(); saveHistory(); add("ai", "সমস্যা হয়েছে: " + e.message); setState("idle");
     if (/api key/i.test(e.message)) store.set("gkey", "");
   }
 }
