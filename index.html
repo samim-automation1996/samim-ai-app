@@ -14,11 +14,37 @@ html,body{height:100%;margin:0}
 body{background:#060b2a;color:#e6f6ff;font-family:system-ui,"Noto Sans Bengali",sans-serif;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
 h1{font-size:17px;font-weight:500;color:#8fd3ff;margin:14px 0 0;text-align:center}
 #cfg{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;background:none;border:0;color:#8fd3ff;font-size:20px}
-.orb{width:min(46vw,200px);height:min(46vw,200px);border-radius:50%;margin:18px 0 8px;background:radial-gradient(circle at 50% 50%,#00f0ff 0,#1c4de0 35%,#0a1a8a 70%);box-shadow:0 0 60px 10px rgba(0,200,255,.35);transition:transform .3s}
+.orb{
+  position:relative;isolation:isolate;
+  width:min(46vw,200px);height:min(46vw,200px);
+  border-radius:50%;margin:28px 0 18px;
+  background:
+    radial-gradient(circle at 38% 32%,#ffffff 0%,#c7a5ff 4%,transparent 18%),
+    radial-gradient(circle at 50% 50%,#8b35ff 0%,#4320bd 32%,#101b70 68%,#050b2a 100%);
+  box-shadow:0 0 25px #7d35ff,0 0 65px #4c36ff,0 0 100px rgba(0,220,255,.3),inset 0 0 35px #a66bff;
+  transition:transform .3s;
+}
+.orb::before{
+  content:"";position:absolute;inset:-15px;border-radius:50%;
+  border:3px solid transparent;
+  border-top-color:#d6a5ff;border-right-color:#35eaff;
+  filter:drop-shadow(0 0 8px #9b4dff);
+  animation:spin 4s linear infinite;
+}
+.orb::after{
+  content:"";position:absolute;inset:-27px;border-radius:50%;
+  border:2px dashed rgba(70,220,255,.8);
+  transform:rotateX(65deg);
+  animation:spin 8s linear infinite reverse;
+}
 .orb.listen{animation:p 1s infinite alternate}
+.orb.listen::before{animation:spin 1.5s linear infinite}
 .orb.speak{animation:p .5s infinite alternate}
-.orb.think{animation:p 1.6s infinite alternate;filter:hue-rotate(60deg)}
-@keyframes p{to{transform:scale(1.12)}}
+.orb.speak::before{animation:spin .65s linear infinite}
+.orb.think{animation:p 1.6s infinite alternate;filter:hue-rotate(35deg)}
+.orb.think::before{animation:spin 2s linear infinite}
+@keyframes p{to{transform:scale(1.1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
 #st{color:#35e6c4;margin:6px 0 10px;min-height:22px}
 #log{flex:1;min-height:0;width:100%;max-width:560px;overflow-y:auto;border:1px solid #1fd6e8;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#0e1650}
 .m{padding:11px 15px;border-radius:18px;line-height:1.5;max-width:92%;white-space:pre-wrap;word-wrap:break-word}
