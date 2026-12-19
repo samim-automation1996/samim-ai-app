@@ -122,6 +122,16 @@ def chat():
         return jsonify({"error": "Gemini থেকে উত্তর পাওয়া যায়নি। পরে আবার চেষ্টা করুন।"}), 502
 
 
+
+def prepare_female_text(text):
+    import re
+
+    text = re.sub(r"[ \\t]+", " ", text)
+    text = re.sub(r"\\s*([।!?])\\s*", r"\\1 ", text)
+    text = re.sub(r"\\s*,\\s*", ", ", text)
+    text = re.sub(r"\\s+", " ", text)
+    return text.strip()
+
 @app.route("/tts", methods=["POST", "OPTIONS"])
 def tts():
     if request.method == "OPTIONS":
@@ -154,7 +164,7 @@ def tts():
     }
 
     payload = {
-        "text": text[:2500],
+        "text": (prepare_female_text(text) if gender == "female" else text)[:2500],
         "model": "bulbul:v4-flash",
         "language_code": "bn-IN",
         "speaker": SPEAKERS[gender],
