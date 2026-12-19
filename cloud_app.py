@@ -96,30 +96,48 @@ def chat():
         "contents": contents
     }
 
+    import unicodedata
+    _n = lambda t: unicodedata.normalize("NFC", t)
+    last_q = _n(" ".join(p.get("text", "") for p in contents[-1]["parts"]).lower())
+    NEWS_WORDS = ["নিউজ", "খবর", "সংবাদ", "আজকের", "এখন", "সর্বশেষ", "লেটেস্ট", "আবহাওয়া", "দাম", "স্কোর", "ক্রিকেট", "ফলাফল", "news", "latest", "today", "score", "weather", "price"]
+    if any(_n(w) in last_q for w in NEWS_WORDS):
+        payload["tools"] = [{"google_search": {}}]
+
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
         + GEMINI_MODEL + ":generateContent"
     )
 
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": GEMINI_KEY
-        },
-        method="POST"
-    )
+    def _call(pl):
+        rq = urllib.request.Request(
+            url,
+            data=json.dumps(pl).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": GEMINI_KEY
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(rq, timeout=60) as res:
+            return json.loads(res.read().decode("utf-8"))
+
+    def _text(r):
+        parts = r["candidates"][0]["content"].get("parts", [])
+        return "".join(p.get("text", "") for p in parts).strip()
 
     try:
-        with urllib.request.urlopen(req, timeout=60) as res:
-            result = json.loads(res.read().decode("utf-8"))
-
-        answer = result["candidates"][0]["content"]["parts"][0]["text"]
+        try:
+            answer = _text(_call(payload))
+        except Exception:
+            if "tools" not in payload:
+                raise
+            payload.pop("tools", None)
+            answer = _text(_call(payload))
+        if not answer:
+            raise ValueError("empty")
         return jsonify({"answer": answer})
-
     except Exception:
-        return jsonify({"error": "Gemini থেকে উত্তর পাওয়া যায়নি। পরে আবার চেষ্টা করুন।"}), 502
+        return jsonify({"error": "Gemini থেকে উত্তর পাওয়া যায়নি। পরে আবার চেষ্টা করুন।"}), 502
 
 
 
