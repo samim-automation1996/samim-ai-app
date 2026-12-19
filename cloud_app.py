@@ -140,12 +140,26 @@ def tts():
     if gender not in SPEAKERS:
         gender = "male"
 
+    voice_style = {
+        "male": {
+            "pace": 0.82,
+            "pitch": -0.20,
+            "temperature": 0.55
+        },
+        "female": {
+            "pace": 0.94,
+            "pitch": 0.08,
+            "temperature": 0.75
+        }
+    }
+
     payload = {
         "text": text[:2500],
         "model": "bulbul:v4-flash",
         "language_code": "bn-IN",
         "speaker": SPEAKERS[gender],
-        "output_audio_codec": "mp3"
+        "output_audio_codec": "mp3",
+        **voice_style[gender]
     }
 
     req = urllib.request.Request(
