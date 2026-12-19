@@ -15,8 +15,8 @@ SARVAM_KEY = os.getenv("SARVAM_API_KEY")
 ALLOWED_ORIGIN = "https://samim-automation1996.github.io"
 
 SPEAKERS = {
-    "male": "arnab_bn_conversation",
-    "female": "roopa_bn_conversational"
+    "male": "bimal_bn_suspense",
+    "female": "sanchita_hi_romantic"
 }
 
 @app.after_request
