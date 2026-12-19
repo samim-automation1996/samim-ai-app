@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Backups
+*.backup
+*.bak
+*.old
+*.before_*
+
+# Personal data
+memory.json
+chat_history.json
+voice_settings.json
+
+# Audio
+*.wav
+*.mp3
