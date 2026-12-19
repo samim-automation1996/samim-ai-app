@@ -158,7 +158,7 @@ def tts():
         },
         "female": {
             "pace": 0.80,
-            "pitch": 0.05,
+            "pitch": 0.00,
             "temperature": 0.55
         }
     }
