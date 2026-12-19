@@ -26,6 +26,7 @@ h1{font-size:17px;font-weight:500;color:#8fd3ff;margin:14px 0 0;text-align:cente
 .me{background:#6a43a8;align-self:flex-end}
 .row{display:flex;gap:10px;width:100%;max-width:560px;margin:10px 0}
 button.b{flex:1;border:1px solid #1fd6e8;background:#13236e;color:#e6f6ff;border-radius:30px;padding:13px;font-size:16px}
+.voice-active{background:#087c80!important;border-color:#35e6c4!important}
 input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6ff;border-radius:30px;padding:13px 18px;font-size:16px;outline:none}
 </style>
 </head>
@@ -36,10 +37,13 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
 <div id="st">আমি প্রস্তুত</div>
 <div id="log"></div>
 <div class="row"><button class="b" id="mic">🎤 কথা বলুন</button><button class="b" id="stop">🔇 বন্ধ</button></div>
+<div class="row" style="margin-top:0"><button class="b" id="maleBtn">♂ Male Voice</button><button class="b" id="femaleBtn">♀ Female Voice</button></div>
 <div class="row" style="margin-top:0"><input id="inp" placeholder="এখানে প্রশ্ন লিখুন..." autocomplete="off"><button class="b" id="send" style="flex:0 0 auto;padding:13px 22px">পাঠান</button></div>
 <script>
 const $ = id => document.getElementById(id);
-const MODEL = "gemini-3.5-flash-lite";
+const API_BASE = "https://samim-ai-app.onrender.com";
+let voiceGender = localStorage.getItem("samim_voice_gender") || "male";
+let currentAudio = null;
 const SYS = "তুমি Samim AI। সহজ বাংলায় ছোট ও পরিষ্কার উত্তর দেবে। ব্যবহারকারীকে সবসময় বস বলে সম্বোধন করবে।";
 let hist = [], KNOW = "";
 const store = { get: k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } },
@@ -93,14 +97,30 @@ function setState(s){
   $("st").textContent = { idle: "আমি প্রস্তুত", listen: "আমি শুনছি", think: "ভাবছি...", speak: "বলছি..." }[s];
 }
 const clean = t => t.replace(/[*#`_>]+/g, " ").replace(/\s+/g, " ").trim();
-function speak(t){
-  if (!("speechSynthesis" in window)){ setState("idle"); return; }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(clean(t).slice(0, 600));
-  u.lang = "bn-BD";
-  u.onstart = () => setState("speak");
-  u.onend = u.onerror = () => setState("idle");
-  speechSynthesis.speak(u);
+async function speak(t){
+  try {
+    if (currentAudio) currentAudio.pause();
+    const r = await fetch(API_BASE + "/tts", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({text:clean(t).slice(0,600), gender:voiceGender})
+    });
+    if (!r.ok) throw new Error("Voice service unavailable");
+    const url = URL.createObjectURL(await r.blob());
+    const audio = new Audio(url);
+    currentAudio = audio;
+    audio.onplay = () => setState("speak");
+    audio.onended = audio.onerror = () => {
+      URL.revokeObjectURL(url);
+      if (currentAudio === audio) currentAudio = null;
+      setState("idle");
+    };
+    await audio.play();
+  } catch(e) {
+    currentAudio = null;
+    setState("idle");
+    add("ai", "বস, ভয়েস চালু করা যায়নি। পরে আবার চেষ্টা করুন।");
+  }
 }
 async function ask(q){
   q = q.trim(); if (!q) return;
@@ -125,12 +145,6 @@ async function ask(q){
     setState("idle");
     return;
   }
-
-  if (!store.get("gkey")){
-    const k = prompt("আপনার Gemini API key দিন (শুধু এই ফোনে সেভ থাকবে):");
-    if (!k) return;
-    store.set("gkey", k.trim());
-  }
   add("me", q); hist.push({ role: "user", parts: [{ text: q }] }); saveHistory(); setState("think");
   try {
     let c = hist.slice(-10); if (c[0].role === "model") c = c.slice(1);
@@ -138,15 +152,14 @@ async function ask(q){
     const memText = memories.length
       ? "\n\nবসের সংরক্ষিত Memory:\n" + memories.map(x => "- " + x).join("\n")
       : "";
-    const sys = SYS + memText + (KNOW ? "\n\nAI সম্পর্কিত প্রশ্নে এই জ্ঞান ব্যবহার করবে:\n" + KNOW : "");
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": store.get("gkey") },
-      body: JSON.stringify({ system_instruction: { parts: [{ text: sys }] }, contents: c })
-    });
-    const d = await r.json();
-    if (!r.ok) throw new Error((d.error && d.error.message) || r.status);
-    const a = d.candidates[0].content.parts[0].text;
+    const r = await fetch(API_BASE + "/chat", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({history:c, memories:memories, knowledge:KNOW})
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Backend-এ সমস্যা হয়েছে");
+      const a = d.answer;
     hist.push({ role: "model", parts: [{ text: a }] }); saveHistory();
     add("ai", clean(a)); speak(a);
   } catch(e){
@@ -157,16 +170,33 @@ async function ask(q){
 function send(){ const v = $("inp").value; $("inp").value = ""; ask(v); }
 $("send").onclick = send;
 $("inp").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
-$("stop").onclick = () => { speechSynthesis.cancel(); setState("idle"); };
-$("cfg").onclick = () => {
-  const k = prompt("নতুন Gemini API key দিন (খালি রেখে ঠিক আছে চাপলে মুছে যাবে):");
-  if (k !== null) store.set("gkey", k.trim());
-};
+  $("stop").onclick = () => {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentAudio = null;
+    }
+    setState("idle");
+  };
+
+  function selectVoice(gender, quiet=false) {
+    voiceGender = gender;
+    localStorage.setItem("samim_voice_gender", gender);
+    $("maleBtn").classList.toggle("voice-active", gender === "male");
+    $("femaleBtn").classList.toggle("voice-active", gender === "female");
+    if (!quiet) add("ai", gender === "male" ? "বস, Male Voice নির্বাচন করা হয়েছে।" : "বস, Female Voice নির্বাচন করা হয়েছে।");
+  }
+  $("maleBtn").onclick = () => selectVoice("male");
+  $("femaleBtn").onclick = () => selectVoice("female");
+  selectVoice(voiceGender, true);
+
+  $("cfg").onclick = () => alert("Gemini ও Sarvam API Render Backend-এ রাখা আছে।");
+
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 $("mic").onclick = () => {
   if (!SR){ alert("এই ব্রাউজারে ভয়েস ইনপুট নেই, Chrome ব্যবহার করুন।"); return; }
-  speechSynthesis.cancel();
-  const r = new SR(); r.lang = "bn-BD";
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    const r = new SR(); r.lang = "bn-BD";
   r.onstart = () => setState("listen");
   r.onresult = e => ask(e.results[0][0].transcript);
   r.onerror = () => setState("idle");
