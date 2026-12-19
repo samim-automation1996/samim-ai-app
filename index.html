@@ -79,6 +79,15 @@ function add(cls, text){
   d.className = "m " + cls; d.textContent = text;
   $("log").appendChild(d); $("log").scrollTop = $("log").scrollHeight;
 }
+
+function restoreHistory(){
+  hist.forEach(item => {
+    const message = (item.parts || []).map(p => p.text || "").join("");
+    if (message && (item.role === "user" || item.role === "model")){
+      add(item.role === "user" ? "me" : "ai", clean(message));
+    }
+  });
+}
 function setState(s){
   $("orb").className = "orb " + s;
   $("st").textContent = { idle: "আমি প্রস্তুত", listen: "আমি শুনছি", think: "ভাবছি...", speak: "বলছি..." }[s];
@@ -164,7 +173,11 @@ $("mic").onclick = () => {
   r.onend = () => { if ($("st").textContent === "আমি শুনছি") setState("idle"); };
   r.start();
 };
-add("ai", "আসসালামু আলাইকুম! আমি SAMIM AI। কীভাবে সাহায্য করতে পারি?");
+if (hist.length) {
+  restoreHistory();
+} else {
+  add("ai", "আসসালামু আলাইকুম! আমি SAMIM AI। কীভাবে সাহায্য করতে পারি?");
+}
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
