@@ -54,7 +54,25 @@ h1{font-size:17px;font-weight:500;color:#8fd3ff;margin:14px 0 0;text-align:cente
 button.b{flex:1;border:1px solid #1fd6e8;background:#13236e;color:#e6f6ff;border-radius:30px;padding:13px;font-size:16px}
 .voice-active{background:#087c80!important;border-color:#35e6c4!important}
 input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6ff;border-radius:30px;padding:13px 18px;font-size:16px;outline:none}
-</style>
+
+.video-panel{
+  width:100%;max-width:560px;margin:12px 0 20px;
+  padding:16px;border:1px solid #765cff;border-radius:18px;
+  background:linear-gradient(145deg,#10194e,#21134d);
+}
+.video-panel h2{font-size:18px;color:#9ddcff;margin:0 0 12px}
+.video-panel label{display:block;margin:12px 0 6px;color:#b9dfff;font-size:14px}
+.video-panel input,.video-panel select{
+  width:100%;border:1px solid #5366b8;border-radius:10px;
+  padding:11px;background:#0d1550;color:#fff;font-size:15px;
+}
+.video-panel button{
+  width:100%;margin-top:14px;padding:12px;border:1px solid #35e6c4;
+  border-radius:12px;background:#123d70;color:white;font-size:16px;
+}
+.video-panel small{display:block;color:#a9b9df;margin-top:8px}
+#videoStatus{white-space:pre-wrap;margin-top:12px;color:#35e6c4}
+\n</style>
 </head>
 <body>
 <button id="cfg" aria-label="সেটিংস">⚙️</button>
@@ -65,7 +83,37 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
 <div class="row"><button class="b" id="mic">🎤 কথা বলুন</button><button class="b" id="stop">🔇 বন্ধ</button></div>
 <div class="row" style="margin-top:0"><button class="b" id="maleBtn">♂ Male Voice</button><button class="b" id="femaleBtn">♀ Female Voice</button></div>
 <div class="row" style="margin-top:0"><input id="inp" placeholder="এখানে প্রশ্ন লিখুন..." autocomplete="off"><button class="b" id="send" style="flex:0 0 auto;padding:13px 22px">পাঠান</button></div>
-<script>
+
+<section class="video-panel">
+  <h2>🎬 SAMIM AI Video Editor</h2>
+
+  <label for="videoToken">Private Video Token</label>
+  <input id="videoToken" type="password" autocomplete="off"
+         placeholder="আপনার Video Token লিখুন">
+  <small>নিরাপত্তার জন্য Token এই ব্রাউজারে সংরক্ষণ করা হবে না।</small>
+
+  <label for="videoFile">ভিডিও নির্বাচন করুন</label>
+  <input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska">
+
+  <label for="videoAction">এডিটিং নির্বাচন করুন</label>
+  <select id="videoAction">
+    <option value="inspect">ভিডিও তথ্য দেখুন</option>
+    <option value="trim">ভিডিও কাটুন</option>
+    <option value="make_vertical">9:16 Vertical ভিডিও</option>
+  </select>
+
+  <div id="trimFields" hidden>
+    <label for="trimStart">শুরুর সময় (সেকেন্ড)</label>
+    <input id="trimStart" type="number" min="0" step="0.1" value="0">
+    <label for="trimEnd">শেষের সময় (সেকেন্ড)</label>
+    <input id="trimEnd" type="number" min="0.1" step="0.1" value="10">
+  </div>
+
+  <button type="button" id="videoRun">ভিডিও এডিট শুরু করুন</button>
+  <div id="videoStatus" role="status"></div>
+  <video id="videoPreview" controls hidden style="width:100%;margin-top:12px;border-radius:12px"></video>
+</section>
+\n<script>
 const $ = id => document.getElementById(id);
 const API_BASE = "https://samim-ai-app.onrender.com";
 let voiceGender = localStorage.getItem("samim_voice_gender") || "male";
@@ -171,6 +219,58 @@ async function ask(q){
     setState("idle");
     return;
   }
+
+  // LOCAL CONTACT SEARCH
+  if (/(নম্বর|নাম্বার|কন্টাক্ট|contact|number|phone)/i.test(q)) {
+    const name = q
+      .replace(/আমার|ফোনে|কন্টাক্টে|কন্টাক্ট|নম্বরটা|নম্বর|নাম্বারটা|নাম্বার|খুঁজে|দাও|দেখাও|দেখিয়ে|দেখি|বলো|এর|র|কল|করো|ফোন|contact|number|phone|please/gi, " ")
+      .replace(/[-–—]/g, " ")
+      .replace(/[।?!,]/g, " ")
+      .trim();
+
+    if (!name) {
+      add("ai", "কোন ব্যক্তির নম্বর খুঁজব বস? নামটি বলুন।");
+      setState("idle");
+      return;
+    }
+
+    try {
+      const r = await fetch("http://127.0.0.1:5000/contacts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({name})
+      });
+
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Contacts পড়া যায়নি");
+
+      const matches = d.matches || [];
+      if (!matches.length) {
+        add("ai", "বস, ফোনের Contacts-এ এই নামে কাউকে পেলাম না।");
+      } else {
+        const exact = matches.filter(x =>
+          x.name.toLowerCase() === name.toLowerCase()
+        );
+        const results = exact.length ? exact : matches;
+
+        const answer = results.length === 1
+          ? "বস, Contact পাওয়া গেছে:\n" + results[0].name + "\nনম্বর: " + results[0].number
+          : "বস, একাধিক Contact পাওয়া গেছে:\n" +
+            results.map((x, i) => (i + 1) + ". " + x.name + " — " + x.number).join("\n");
+
+        add("ai", answer);
+      }
+    } catch (e) {
+      add("ai", "বস, ফোনের Contacts সার্ভারে সংযোগ হচ্ছে না। Termux-এ python app.py চালু আছে কি না দেখুন।");
+    }
+
+    setState("idle");
+    return;
+  }
+  // END LOCAL CONTACT SEARCH
+
   add("me", q); hist.push({ role: "user", parts: [{ text: q }] }); saveHistory(); setState("think");
   try {
     let c = hist.slice(-10); if (c[0].role === "model") c = c.slice(1);
@@ -235,6 +335,103 @@ if (hist.length) {
   add("ai", "আসসালামু আলাইকুম! আমি SAMIM AI। কীভাবে সাহায্য করতে পারি?");
 }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+// SAMIM AI VIDEO EDITOR
+const videoAction = $("videoAction");
+const videoStatus = $("videoStatus");
+const videoPreview = $("videoPreview");
+let videoOutputUrl = null;
+
+videoAction.addEventListener("change", () => {
+  $("trimFields").hidden = videoAction.value !== "trim";
+});
+
+$("videoRun").addEventListener("click", async () => {
+  const file = $("videoFile").files[0];
+  const token = $("videoToken").value.trim();
+  const action = videoAction.value;
+  const button = $("videoRun");
+
+  if (!token) {
+    videoStatus.textContent = "আগে আপনার Private Video Token লিখুন।";
+    return;
+  }
+  if (!file) {
+    videoStatus.textContent = "আগে একটি ভিডিও নির্বাচন করুন।";
+    return;
+  }
+  if (file.size > 200 * 1024 * 1024) {
+    videoStatus.textContent = "ভিডিও ২০০ MB-এর বেশি হতে পারবে না।";
+    return;
+  }
+
+  const form = new FormData();
+  form.append("video", file);
+  form.append("action", action);
+
+  if (action === "trim") {
+    const start = Number($("trimStart").value);
+    const end = Number($("trimEnd").value);
+    if (!Number.isFinite(start) || !Number.isFinite(end) ||
+        start < 0 || end <= start) {
+      videoStatus.textContent = "ভিডিও কাটার সময় সঠিকভাবে লিখুন।";
+      return;
+    }
+    form.append("start", String(start));
+    form.append("end", String(end));
+  }
+
+  button.disabled = true;
+  videoStatus.textContent = "ভিডিও আপলোড হচ্ছে ও কাজ চলছে... একটু অপেক্ষা করুন।";
+  videoPreview.hidden = true;
+
+  try {
+    const response = await fetch(API_BASE + "/video/edit", {
+      method: "POST",
+      headers: {"X-Video-Token": token},
+      body: form
+    });
+
+    if (!response.ok) {
+      let message = "সার্ভারে সমস্যা হয়েছে।";
+      try {
+        const data = await response.json();
+        message = data.error || message;
+      } catch (_) {}
+      throw new Error(message + " (HTTP " + response.status + ")");
+    }
+
+    if (action === "inspect") {
+      const data = await response.json();
+      videoStatus.textContent =
+        "ভিডিও তথ্য:\\n" + JSON.stringify(data, null, 2);
+    } else {
+      const blob = await response.blob();
+      if (videoOutputUrl) URL.revokeObjectURL(videoOutputUrl);
+      videoOutputUrl = URL.createObjectURL(blob);
+      videoPreview.src = videoOutputUrl;
+      videoPreview.hidden = false;
+
+      const download = document.createElement("a");
+      download.href = videoOutputUrl;
+      download.download = action === "trim"
+        ? "samim-trimmed.mp4" : "samim-vertical.mp4";
+      download.textContent = "⬇️ এডিট করা ভিডিও ডাউনলোড করুন";
+      download.style.display = "block";
+      download.style.marginTop = "12px";
+      download.style.color = "#35e6c4";
+
+      videoStatus.textContent = "ভিডিও এডিট সফল হয়েছে!";
+      videoStatus.appendChild(document.createElement("br"));
+      videoStatus.appendChild(download);
+    }
+  } catch (error) {
+    videoStatus.textContent = "সমস্যা: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
 </script>
 </body>
 </html>

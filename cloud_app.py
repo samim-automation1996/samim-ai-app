@@ -1,16 +1,24 @@
 import os
 import json
+import hmac
 import base64
 import urllib.request
 import urllib.error
 
-from flask import Flask, request, jsonify, Response
+from flask import Flask, request, jsonify, Response, send_file
+import tempfile
+import uuid
+import shutil
+from pathlib import Path
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 201 * 1024 * 1024
+
 
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_KEY = os.getenv("GEMINI_API_KEY")
 SARVAM_KEY = os.getenv("SARVAM_API_KEY")
+VIDEO_API_TOKEN = os.getenv("VIDEO_API_TOKEN")
 
 ALLOWED_ORIGIN = "https://samim-automation1996.github.io"
 
@@ -22,7 +30,7 @@ SPEAKERS = {
 @app.after_request
 def add_cors(response):
     response.headers["Access-Control-Allow-Origin"] = ALLOWED_ORIGIN
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Video-Token"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     return response
 
@@ -215,3 +223,76 @@ def tts():
 
     except Exception:
         return jsonify({"error": "Sarvam থেকে অডিও তৈরি হয়নি।"}), 502
+
+
+@app.errorhandler(413)
+def video_too_large(error):
+    return jsonify({"error": "ভিডিও ২০০ MB-এর বেশি হতে পারবে না।"}), 413
+
+
+@app.route("/video/edit", methods=["POST", "OPTIONS"])
+def video_edit():
+    if request.method == "OPTIONS":
+        return Response(status=204)
+
+    if not VIDEO_API_TOKEN:
+        return jsonify({"error": "ভিডিও API নিরাপত্তা সেট করা হয়নি।"}), 503
+
+    supplied_token = request.headers.get("X-Video-Token", "")
+    if not hmac.compare_digest(supplied_token, VIDEO_API_TOKEN):
+        return jsonify({"error": "অনুমতি নেই। সঠিক Video Token দিন।"}), 401
+
+    from video_agent import VideoAgent
+
+    upload = request.files.get("video")
+    if not upload or not upload.filename:
+        return jsonify({"error": "ভিডিও ফাইল দিন।"}), 400
+
+    extension = Path(upload.filename).suffix.lower()
+    if extension not in {".mp4", ".mov", ".mkv", ".webm"}:
+        return jsonify({"error": "MP4, MOV, MKV অথবা WEBM ভিডিও দিন।"}), 400
+
+    action = request.form.get("action", "").strip().lower()
+    if action not in {"inspect", "trim", "make_vertical"}:
+        return jsonify({"error": "অনুমোদিত action: inspect, trim, make_vertical"}), 400
+
+    job_dir = Path(tempfile.mkdtemp(prefix="samim-video-"))
+    source = job_dir / ("input" + extension)
+    output = job_dir / "edited.mp4"
+
+    try:
+        upload.save(source)
+        agent = VideoAgent()
+
+        if action == "inspect":
+            info = agent.inspect(source)
+            shutil.rmtree(job_dir, ignore_errors=True)
+            return jsonify({"status": "ok", "video_info": info})
+
+        if action == "trim":
+            start = request.form.get("start")
+            end = request.form.get("end")
+            if start is None or end is None:
+                raise ValueError("ভিডিও কাটতে start ও end সময় দিতে হবে।")
+            result = agent.trim(source, output, start, end)
+
+        elif action == "make_vertical":
+            result = agent.make_vertical(source, output)
+
+        response = send_file(
+            result,
+            mimetype="video/mp4",
+            as_attachment=True,
+            download_name="samim-edited.mp4"
+        )
+        response.call_on_close(
+            lambda: shutil.rmtree(job_dir, ignore_errors=True)
+        )
+        return response
+
+    except (ValueError, RuntimeError) as exc:
+        shutil.rmtree(job_dir, ignore_errors=True)
+        return jsonify({"error": str(exc)}), 400
+    except Exception:
+        shutil.rmtree(job_dir, ignore_errors=True)
+        return jsonify({"error": "ভিডিও সম্পাদনা করা যায়নি।"}), 500
