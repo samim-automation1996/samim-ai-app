@@ -126,5 +126,28 @@ class VideoAgent:
         return self.check_output(output)
 
 
+    def add_music(self, source, output, music, keep_audio=False):
+        source, output = self.validate_output(source, output)
+        info = self.inspect(source)
+        duration = float(info["format"]["duration"])
+        has_audio = any(s.get("codec_type") == "audio" for s in info["streams"])
+        cmd = [FFMPEG, "-y", "-i", str(source),
+               "-stream_loop", "-1", "-i", str(music)]
+        if keep_audio and has_audio:
+            cmd += ["-filter_complex",
+                    "[1:a]volume=0.25[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]",
+                    "-map", "0:v:0", "-map", "[a]"]
+        else:
+            cmd += ["-map", "0:v:0", "-map", "1:a:0"]
+        if source.suffix.lower() in (".mp4", ".mov"):
+            cmd += ["-c:v", "copy"]
+        else:
+            cmd += ["-c:v", "libx264", "-preset", "ultrafast"]
+        cmd += ["-c:a", "aac", "-t", str(duration),
+                "-movflags", "+faststart", str(output)]
+        self.run(cmd)
+        return self.check_output(output)
+
+
 def available_tools():
     return ["inspect", "trim", "make_vertical"]

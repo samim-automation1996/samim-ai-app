@@ -253,7 +253,7 @@ def video_edit():
         return jsonify({"error": "MP4, MOV, MKV অথবা WEBM ভিডিও দিন।"}), 400
 
     action = request.form.get("action", "").strip().lower()
-    if action not in {"inspect", "trim", "make_vertical"}:
+    if action not in {"inspect", "trim", "make_vertical", "add_music"}:
         return jsonify({"error": "অনুমোদিত action: inspect, trim, make_vertical"}), 400
 
     job_dir = Path(tempfile.mkdtemp(prefix="samim-video-"))
@@ -275,6 +275,16 @@ def video_edit():
             if start is None or end is None:
                 raise ValueError("ভিডিও কাটতে start ও end সময় দিতে হবে।")
             result = agent.trim(source, output, start, end)
+
+        elif action == "add_music":
+            music = request.files.get("music")
+            ext = Path(music.filename or "").suffix.lower() if music else ""
+            if ext not in {".mp3", ".m4a", ".aac", ".wav", ".ogg"}:
+                raise ValueError("MP3, M4A, AAC, WAV অথবা OGG গান দিন।")
+            music_path = job_dir / ("music" + ext)
+            music.save(music_path)
+            keep = request.form.get("keep_audio") == "1"
+            result = agent.add_music(source, output, music_path, keep)
 
         elif action == "make_vertical":
             result = agent.make_vertical(source, output)

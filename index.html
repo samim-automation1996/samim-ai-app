@@ -100,7 +100,14 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
     <option value="inspect">ভিডিও তথ্য দেখুন</option>
     <option value="trim">ভিডিও কাটুন</option>
     <option value="make_vertical">9:16 Vertical ভিডিও</option>
+    <option value="add_music">মিউজিক যোগ করুন</option>
   </select>
+
+  <div id="musicFields" hidden>
+    <label for="musicFile">গান নির্বাচন করুন</label>
+    <input id="musicFile" type="file" accept="audio/*">
+    <label><input id="keepAudio" type="checkbox" checked> আসল শব্দও রাখুন</label>
+  </div>
 
   <div id="trimFields" hidden>
     <label for="trimStart">শুরুর সময় (সেকেন্ড)</label>
@@ -113,7 +120,7 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
   <div id="videoStatus" role="status"></div>
   <video id="videoPreview" controls hidden style="width:100%;margin-top:12px;border-radius:12px"></video>
 </section>
-\n<script>
+<script>
 const $ = id => document.getElementById(id);
 const API_BASE = "https://samim-ai-app.onrender.com";
 let voiceGender = localStorage.getItem("samim_voice_gender") || "male";
@@ -344,6 +351,7 @@ let videoOutputUrl = null;
 
 videoAction.addEventListener("change", () => {
   $("trimFields").hidden = videoAction.value !== "trim";
+  $("musicFields").hidden = videoAction.value !== "add_music";
 });
 
 $("videoRun").addEventListener("click", async () => {
@@ -368,6 +376,16 @@ $("videoRun").addEventListener("click", async () => {
   const form = new FormData();
   form.append("video", file);
   form.append("action", action);
+
+  if (action === "add_music") {
+    const music = $("musicFile").files[0];
+    if (!music) {
+      videoStatus.textContent = "আগে একটি গান নির্বাচন করুন।";
+      return;
+    }
+    form.append("music", music);
+    form.append("keep_audio", $("keepAudio").checked ? "1" : "0");
+  }
 
   if (action === "trim") {
     const start = Number($("trimStart").value);
@@ -404,7 +422,7 @@ $("videoRun").addEventListener("click", async () => {
     if (action === "inspect") {
       const data = await response.json();
       videoStatus.textContent =
-        "ভিডিও তথ্য:\\n" + JSON.stringify(data, null, 2);
+        "ভিডিও তথ্য:\n" + JSON.stringify(data, null, 2);
     } else {
       const blob = await response.blob();
       if (videoOutputUrl) URL.revokeObjectURL(videoOutputUrl);
@@ -415,7 +433,7 @@ $("videoRun").addEventListener("click", async () => {
       const download = document.createElement("a");
       download.href = videoOutputUrl;
       download.download = action === "trim"
-        ? "samim-trimmed.mp4" : "samim-vertical.mp4";
+        ? "samim-trimmed.mp4" : action === "add_music" ? "samim-music.mp4" : "samim-vertical.mp4";
       download.textContent = "⬇️ এডিট করা ভিডিও ডাউনলোড করুন";
       download.style.display = "block";
       download.style.marginTop = "12px";
