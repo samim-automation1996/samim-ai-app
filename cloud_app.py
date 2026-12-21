@@ -296,3 +296,14 @@ def video_edit():
     except Exception:
         shutil.rmtree(job_dir, ignore_errors=True)
         return jsonify({"error": "ভিডিও সম্পাদনা করা যায়নি।"}), 500
+
+
+from flask import send_from_directory
+
+@app.route("/", methods=["GET"])
+def web_home():
+    return send_from_directory(app.root_path, "index.html")
+
+@app.route("/<any('manifest.json','sw.js','icon-192.png','icon-512.png'):name>")
+def web_asset(name):
+    return send_from_directory(app.root_path, name)
