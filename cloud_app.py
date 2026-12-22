@@ -159,6 +159,54 @@ def prepare_female_text(text):
     return text.strip()
 
 
+
+@app.route("/birthday-voice", methods=["POST", "OPTIONS"])
+def birthday_voice():
+    if request.method == "OPTIONS":
+        return Response(status=204)
+
+    if not SARVAM_KEY:
+        return jsonify({"error": "Sarvam key missing"}), 503
+
+    data = request.get_json(silent=True) or {}
+    text = str(data.get("text", "")).strip()
+
+    if not text:
+        return jsonify({"error": "Text missing"}), 400
+
+    payload = {
+        "text": text[:2500],
+        "model": "bulbul:v3",
+        "language_code": "bn-IN",
+        "speaker": "roopa",
+        "pace": 0.85,
+        "pitch": 0,
+        "output_audio_codec": "mp3"
+    }
+
+    req = urllib.request.Request(
+        "https://api.sarvam.ai/text-to-speech",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "api-subscription-key": SARVAM_KEY
+        },
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=60) as res:
+            result = json.loads(res.read().decode("utf-8"))
+
+        audio = base64.b64decode(result["audios"][0])
+        return Response(audio, mimetype="audio/mpeg",
+                        headers={"Cache-Control": "no-store"})
+
+    except Exception as e:
+        print("Birthday voice error:", str(e))
+        return jsonify({"error": "Birthday voice generation failed"}), 502
+
+
 @app.route("/tts", methods=["POST", "OPTIONS"])
 def tts():
     if request.method == "OPTIONS":
