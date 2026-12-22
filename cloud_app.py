@@ -178,9 +178,10 @@ def birthday_voice():
         "text": text[:2500],
         "model": "bulbul:v3",
         "language_code": "bn-IN",
-        "speaker": "roopa",
+        "speaker": "rehan",
         "pace": 0.85,
         "pitch": 0,
+        "temperature": 0.65,
         "output_audio_codec": "mp3"
     }
 
