@@ -72,7 +72,34 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
 }
 .video-panel small{display:block;color:#a9b9df;margin-top:8px}
 #videoStatus{white-space:pre-wrap;margin-top:12px;color:#35e6c4}
-\n</style>
+\n
+/* SAMIM AI IMAGE STUDIO */
+.image-panel {
+  width:100%;max-width:560px;margin:12px 0;
+  padding:16px;border:1px solid #35e6c4;
+  border-radius:18px;
+  background:linear-gradient(145deg,#10194e,#102d50);
+}
+.image-panel h2 {color:#9ddcff;font-size:19px;margin:0 0 12px}
+.image-panel label {display:block;margin:12px 0 6px;color:#b9dfff}
+.image-panel textarea,.image-panel select {
+  width:100%;padding:12px;border:1px solid #5366b8;
+  border-radius:10px;background:#0d1550;color:white;
+  font-size:15px;
+}
+.image-panel button {
+  width:100%;padding:13px;margin-top:12px;
+  border:1px solid #35e6c4;border-radius:12px;
+  background:#123d70;color:white;font-size:16px;
+}
+#imageStatus {margin-top:12px;color:#35e6c4;white-space:pre-wrap}
+#imagePreview {
+  display:block;width:100%;height:auto;margin-top:14px;
+  border-radius:12px;
+}
+#imageDownload {display:block;color:#35e6c4;margin-top:12px}
+
+</style>
 </head>
 <body>
 <button id="cfg" aria-label="সেটিংস">⚙️</button>
@@ -83,6 +110,31 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
 <div class="row"><button class="b" id="mic">🎤 কথা বলুন</button><button class="b" id="stop">🔇 বন্ধ</button></div>
 <div class="row" style="margin-top:0"><button class="b" id="maleBtn">♂ Male Voice</button><button class="b" id="femaleBtn">♀ Female Voice</button></div>
 <div class="row" style="margin-top:0"><input id="inp" placeholder="এখানে প্রশ্ন লিখুন..." autocomplete="off"><button class="b" id="send" style="flex:0 0 auto;padding:13px 22px">পাঠান</button></div>
+
+
+<section class="image-panel" id="imageGenerator">
+  <h2>🎨 SAMIM AI Image Studio</h2>
+
+  <label for="imagePrompt">তোমার ছবির বর্ণনা লেখো</label>
+  <textarea id="imagePrompt" rows="4"
+    maxlength="2000"
+    placeholder="যেমন: একটি সুন্দর গ্রামের দৃশ্য, সূর্যাস্ত, বাস্তবসম্মত ফটোগ্রাফি..."></textarea>
+
+  <label for="imageRatio">ছবির অনুপাত</label>
+  <select id="imageRatio">
+    <option value="1:1">1:1 — Square Post</option>
+    <option value="9:16">9:16 — Reels / Story</option>
+    <option value="16:9">16:9 — Landscape</option>
+  </select>
+
+  <button type="button" id="imageRun">✨ AI ছবি তৈরি করুন</button>
+
+  <div id="imageStatus" role="status"></div>
+  <img id="imagePreview" alt="AI generated image" hidden>
+  <a id="imageDownload" hidden download="samim-ai-image.png">
+    ⬇️ ছবিটি ডাউনলোড করুন
+  </a>
+</section>
 
 <section class="video-panel">
   <h2>🎬 SAMIM AI Video Editor</h2>
@@ -342,6 +394,64 @@ if (hist.length) {
   add("ai", "আসসালামু আলাইকুম! আমি SAMIM AI। কীভাবে সাহায্য করতে পারি?");
 }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+
+// ===== SAMIM AI IMAGE STUDIO =====
+const imageStatus = $("imageStatus");
+const imagePreview = $("imagePreview");
+const imageDownload = $("imageDownload");
+
+$("imageRun").addEventListener("click", async () => {
+  const prompt = $("imagePrompt").value.trim();
+  const ratio = $("imageRatio").value;
+  const button = $("imageRun");
+
+  if (!prompt) {
+    imageStatus.textContent = "আগে ছবির বর্ণনা লিখুন।";
+    return;
+  }
+
+  button.disabled = true;
+  imageStatus.textContent = "AI ছবি তৈরি করছে... একটু অপেক্ষা করুন।";
+  imagePreview.hidden = true;
+  imageDownload.hidden = true;
+
+  try {
+    const response = await fetch(API_BASE + "/image/generate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({prompt, ratio})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "ছবি তৈরি করা যায়নি।");
+    }
+
+    if (!data.image) {
+      throw new Error("সার্ভার থেকে ছবি পাওয়া যায়নি।");
+    }
+
+    const mime = data.mime_type || "image/png";
+    const imageUrl = "data:" + mime + ";base64," + data.image;
+
+    imagePreview.src = imageUrl;
+    imagePreview.hidden = false;
+
+    imageDownload.href = imageUrl;
+    imageDownload.hidden = false;
+
+    imageStatus.textContent = "ছবি সফলভাবে তৈরি হয়েছে!";
+  } catch (error) {
+    imageStatus.textContent = "সমস্যা: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// ===== END IMAGE STUDIO =====
+
 
 // SAMIM AI VIDEO EDITOR
 const videoAction = $("videoAction");

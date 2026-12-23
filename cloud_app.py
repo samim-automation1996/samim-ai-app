@@ -359,6 +359,95 @@ def video_edit():
 
 from flask import send_from_directory
 
+
+
+# ===== SAMIM AI IMAGE GENERATOR =====
+@app.route("/image/generate", methods=["POST", "OPTIONS"])
+def generate_image():
+    if request.method == "OPTIONS":
+        return Response(status=204)
+
+    if not GEMINI_KEY:
+        return jsonify({"error": "Gemini API Key সেট করা নেই।"}), 503
+
+    data = request.get_json(silent=True) or {}
+    prompt = str(data.get("prompt", "")).strip()
+    ratio = str(data.get("ratio", "1:1"))
+
+    if not prompt or len(prompt) > 2000:
+        return jsonify({"error": "Prompt ১ থেকে ২০০০ অক্ষরের মধ্যে দিন।"}), 400
+
+    if ratio not in {"1:1", "9:16", "16:9"}:
+        return jsonify({"error": "সঠিক Image Ratio নির্বাচন করুন।"}), 400
+
+    model = os.getenv("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image")
+
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        + model + ":generateContent"
+    )
+
+    payload = {
+        "contents": [{
+            "parts": [{
+                "text": "Generate one high-quality image based on this prompt: "
+                        + prompt
+            }]
+        }],
+        "generationConfig": {
+            "responseModalities": ["TEXT", "IMAGE"],
+            "imageConfig": {"aspectRatio": ratio}
+        }
+    }
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": GEMINI_KEY
+        },
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=180) as response:
+            result = json.loads(response.read())
+
+        candidates = result.get("candidates", [])
+        parts = (
+            candidates[0].get("content", {}).get("parts", [])
+            if candidates else []
+        )
+
+        for part in parts:
+            inline = part.get("inlineData") or part.get("inline_data")
+            if inline and inline.get("data"):
+                return jsonify({
+                    "status": "success",
+                    "mime_type": inline.get("mimeType", "image/png"),
+                    "image": inline["data"]
+                })
+
+        return jsonify({
+            "error": "AI কোনো ছবি ফেরত দেয়নি। অন্য Prompt দিয়ে চেষ্টা করুন।"
+        }), 502
+
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        print("Image API HTTP error:", exc.code, detail[:1500])
+        return jsonify({
+            "error": "Google Image API সমস্যা (HTTP "
+                     + str(exc.code) + ")। Model access ও quota পরীক্ষা করুন।"
+        }), 502
+
+    except Exception as exc:
+        print("Image generation error:", str(exc))
+        return jsonify({"error": "ছবি তৈরি করা যায়নি। আবার চেষ্টা করুন।"}), 502
+
+# ===== END IMAGE GENERATOR =====
+
+
 @app.route("/", methods=["GET"])
 def web_home():
     return send_from_directory(app.root_path, "index.html")
