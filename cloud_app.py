@@ -29,7 +29,17 @@ SPEAKERS = {
 
 @app.after_request
 def add_cors(response):
-    response.headers["Access-Control-Allow-Origin"] = ALLOWED_ORIGIN
+    allowed_origins = {
+        ALLOWED_ORIGIN,
+        "http://127.0.0.1:8000",
+        "http://localhost:8000",
+    }
+    origin = request.headers.get("Origin")
+
+    if origin in allowed_origins:
+        response.headers["Access-Control-Allow-Origin"] = origin
+
+    response.headers["Vary"] = "Origin"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Video-Token"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     return response

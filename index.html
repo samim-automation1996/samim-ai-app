@@ -99,7 +99,32 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
 }
 #imageDownload {display:block;color:#35e6c4;margin-top:12px}
 
-</style>
+
+/* SAMIM AI FACEBOOK MANAGER */
+.facebook-panel{
+  width:100%;max-width:560px;margin:12px 0 20px;
+  padding:16px;border:1px solid #1877f2;border-radius:18px;
+  background:linear-gradient(145deg,#10194e,#102d50);
+}
+.facebook-panel h2{font-size:19px;color:#9ddcff;margin:0 0 12px}
+.facebook-panel label{display:block;margin:12px 0 6px;color:#b9dfff}
+.facebook-panel textarea{
+  width:100%;padding:12px;border:1px solid #5366b8;
+  border-radius:10px;background:#0d1550;color:white;
+  font-size:15px;resize:vertical;
+}
+.facebook-panel button{
+  width:100%;padding:13px;margin-top:12px;
+  border:1px solid #35e6c4;border-radius:12px;
+  background:#123d70;color:white;font-size:16px;
+}
+#fbStatus{margin-top:12px;color:#35e6c4;white-space:pre-wrap}
+#fbPreview{
+  margin-top:14px;padding:14px;border:1px solid #5366b8;
+  border-radius:12px;background:#0d1550;white-space:pre-wrap;
+  overflow-wrap:anywhere;line-height:1.6;
+}
+\n</style>
 </head>
 <body>
 <button id="cfg" aria-label="সেটিংস">⚙️</button>
@@ -172,7 +197,26 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
   <div id="videoStatus" role="status"></div>
   <video id="videoPreview" controls hidden style="width:100%;margin-top:12px;border-radius:12px"></video>
 </section>
-<script>
+
+<section class="facebook-panel" id="facebookManager">
+  <h2>📘 SAMIM AI Facebook Manager</h2>
+  <p>Facebook পোস্টের বিষয় লিখে AI দিয়ে ক্যাপশন তৈরি করুন।</p>
+
+  <label for="fbTopic">পোস্টের বিষয়</label>
+  <textarea id="fbTopic" rows="3" maxlength="1500"
+    placeholder="যেমন: আমাদের নতুন পণ্যের পরিচিতি..."></textarea>
+
+  <label for="fbTone">পোস্টের ধরন</label>
+  <textarea id="fbTone" rows="2" maxlength="300"
+    placeholder="যেমন: সহজ, আকর্ষণীয় ও বন্ধুত্বপূর্ণ"></textarea>
+
+  <button type="button" id="fbGenerate">✨ ক্যাপশন তৈরি করুন</button>
+  <div id="fbStatus" role="status"></div>
+
+  <div id="fbPreview" hidden></div>
+  <button type="button" id="fbCopy" hidden>📋 ক্যাপশন Copy করুন</button>
+</section>
+\n<script>
 const $ = id => document.getElementById(id);
 const API_BASE = "https://samim-ai-app.onrender.com";
 let voiceGender = localStorage.getItem("samim_voice_gender") || "male";
@@ -559,6 +603,96 @@ $("videoRun").addEventListener("click", async () => {
     button.disabled = false;
   }
 });
+
+
+// ===== SAMIM FACEBOOK MANAGER LOGIC =====
+(() => {
+  const topic = document.getElementById("fbTopic");
+  const tone = document.getElementById("fbTone");
+  const generate = document.getElementById("fbGenerate");
+  const status = document.getElementById("fbStatus");
+  const preview = document.getElementById("fbPreview");
+  const copy = document.getElementById("fbCopy");
+
+  if (!topic || !tone || !generate || !status || !preview || !copy) {
+    console.error("Facebook Manager elements পাওয়া যায়নি।");
+    return;
+  }
+
+  let generatedCaption = "";
+
+  generate.addEventListener("click", async () => {
+    const subject = topic.value.trim();
+    const style = tone.value.trim() || "সহজ, আকর্ষণীয় ও বন্ধুত্বপূর্ণ";
+
+    if (!subject) {
+      status.textContent = "বস, আগে পোস্টের বিষয় লিখুন।";
+      topic.focus();
+      return;
+    }
+
+    generate.disabled = true;
+    copy.hidden = true;
+    preview.hidden = true;
+    status.textContent = "AI ক্যাপশন তৈরি করছে...";
+
+    const prompt =
+      "একটি Facebook Page-এর জন্য বাংলায় একটি সুন্দর পোস্ট তৈরি করো।" +
+      "\nপোস্টের বিষয়: " + subject +
+      "\nলেখার ধরন: " + style +
+      "\nনিয়ম:" +
+      "\n১. আকর্ষণীয় কিন্তু স্বাভাবিক ভাষা ব্যবহার করবে।" +
+      "\n২. ৩ থেকে ৫টি প্রাসঙ্গিক হ্যাশট্যাগ দেবে।" +
+      "\n৩. ব্যবহারকারীর দেওয়া তথ্যের বাইরে কোনো তথ্য বা দাবি বানাবে না।" +
+      "\n৪. শুধু পোস্টের লেখা ও হ্যাশট্যাগ দেবে।";
+
+    try {
+      const response = await fetch(API_BASE + "/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          history: [{role: "user", parts: [{text: prompt}]}],
+          memories: [],
+          knowledge: ""
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "ক্যাপশন তৈরি করা যায়নি।");
+      }
+
+      generatedCaption = String(data.answer || "").trim();
+
+      if (!generatedCaption) {
+        throw new Error("AI থেকে কোনো লেখা পাওয়া যায়নি।");
+      }
+
+      preview.textContent = generatedCaption;
+      preview.hidden = false;
+      copy.hidden = false;
+      status.textContent = "ক্যাপশন তৈরি হয়েছে। প্রকাশের আগে পড়ে যাচাই করুন।";
+
+    } catch (error) {
+      status.textContent = "সমস্যা: " + error.message;
+    } finally {
+      generate.disabled = false;
+    }
+  });
+
+  copy.addEventListener("click", async () => {
+    if (!generatedCaption) return;
+
+    try {
+      await navigator.clipboard.writeText(generatedCaption);
+      status.textContent = "ক্যাপশন Copy হয়েছে!";
+    } catch (error) {
+      status.textContent = "Copy করা যায়নি। Preview থেকে লেখা নির্বাচন করুন।";
+    }
+  });
+})();
+// ===== END SAMIM FACEBOOK MANAGER LOGIC =====
 
 </script>
 </body>
