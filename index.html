@@ -657,7 +657,8 @@ $("videoRun").addEventListener("click", async () => {
         body: JSON.stringify({
           history: [{role: "user", parts: [{text: prompt}]}],
           memories: [],
-          knowledge: ""
+          knowledge: "",
+          mode: "facebook_caption"
         })
       });
 
