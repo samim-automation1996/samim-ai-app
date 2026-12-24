@@ -72,7 +72,7 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
 }
 .video-panel small{display:block;color:#a9b9df;margin-top:8px}
 #videoStatus{white-space:pre-wrap;margin-top:12px;color:#35e6c4}
-\n
+
 /* SAMIM AI IMAGE STUDIO */
 .image-panel {
   width:100%;max-width:560px;margin:12px 0;
@@ -124,7 +124,7 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
   border-radius:12px;background:#0d1550;white-space:pre-wrap;
   overflow-wrap:anywhere;line-height:1.6;
 }
-\n</style>
+</style>
 </head>
 <body>
 <button id="cfg" aria-label="সেটিংস">⚙️</button>
@@ -216,7 +216,7 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
   <div id="fbPreview" hidden></div>
   <button type="button" id="fbCopy" hidden>📋 ক্যাপশন Copy করুন</button>
 </section>
-\n<script>
+<script>
 const $ = id => document.getElementById(id);
 const API_BASE = "https://samim-ai-app.onrender.com";
 let voiceGender = localStorage.getItem("samim_voice_gender") || "male";
@@ -637,18 +637,19 @@ $("videoRun").addEventListener("click", async () => {
     status.textContent = "AI ক্যাপশন তৈরি করছে...";
 
     const prompt =
-      "একটি Facebook Page-এর জন্য বাংলায় একটি সুন্দর পোস্ট তৈরি করো।" +
+      "একটি Facebook Page-এর জন্য প্রাঞ্জল ও স্বাভাবিক বাংলায় পোস্ট লেখো।" +
       "\nপোস্টের বিষয়: " + subject +
       "\nলেখার ধরন: " + style +
-      "\nনিয়ম:" +
-      "\n১. আকর্ষণীয় কিন্তু স্বাভাবিক ভাষা ব্যবহার করবে।" +
-      "\n২. ৩ থেকে ৫টি প্রাসঙ্গিক হ্যাশট্যাগ দেবে।" +
-      "\n৩. ব্যবহারকারীর দেওয়া তথ্যের বাইরে কোনো তথ্য বা দাবি বানাবে না।" +
-      "\n৪. কোনো সালাম, শুভেচ্ছা বা ব্যক্তিগত সম্বোধন দিয়ে শুরু করবে না।" +
-      "\n৫. বস, ভাই বা ব্যবহারকারীর ব্যক্তিগত নাম ব্যবহার করবে না।" +
-      "\n৬. Markdown-এর **, ## বা অন্য formatting চিহ্ন ব্যবহার করবে না।" +
-      "\n৭. সরাসরি Facebook পোস্টের মূল লেখা দিয়ে শুরু করবে।" +
-      "\n৮. শুধু পোস্টের লেখা ও হ্যাশট্যাগ দেবে।";
+      "\nকঠোর নিয়ম:" +
+      "\n১. বিষয়টি ভালোভাবে বুঝে তারপর পোস্ট লিখবে।" +
+      "\n২. সহজ, শুদ্ধ, প্রাকৃতিক ও অর্থপূর্ণ বাংলা ব্যবহার করবে।" +
+      "\n৩. বিষয়ের বাইরে কোনো তথ্য, ঘটনা বা দাবি বানাবে না।" +
+      "\n৪. অপ্রাসঙ্গিক বাক্য, প্রশ্ন বা অতিরিক্ত প্রচারণা যোগ করবে না।" +
+      "\n৫. কোনো সালাম, শুভেচ্ছা বা ব্যক্তিগত সম্বোধন দেবে না।" +
+      "\n৬. Markdown বা ** চিহ্ন ব্যবহার করবে না।" +
+      "\n৭. পোস্টটি ২-৪টি সুন্দর বাক্যে লিখবে।" +
+      "\n৮. শেষে সর্বোচ্চ ৩টি প্রাসঙ্গিক হ্যাশট্যাগ দেবে।" +
+      "\n৯. শুধু পোস্টের লেখা দেবে, কোনো ব্যাখ্যা নয়।";
 
     try {
       const response = await fetch(API_BASE + "/chat", {
