@@ -113,11 +113,12 @@ def chat():
             "ব্যবহারকারীকে সবসময় বস বলে সম্বোধন করবে।"
         )
 
-    if memory_text:
-        system_text += "\n\nবসের সংরক্ষিত Memory:\n" + memory_text
+    if data.get("mode") != "facebook_caption":
+        if memory_text:
+            system_text += "\n\nবসের সংরক্ষিত Memory:\n" + memory_text
 
-    if isinstance(knowledge, str) and knowledge:
-        system_text += "\n\nAI সম্পর্কিত জ্ঞান:\n" + knowledge[:20000]
+        if isinstance(knowledge, str) and knowledge:
+            system_text += "\n\nAI সম্পর্কিত জ্ঞান:\n" + knowledge[:20000]
 
     payload = {
         "system_instruction": {"parts": [{"text": system_text}]},
@@ -163,6 +164,21 @@ def chat():
             answer = _text(_call(payload))
         if not answer:
             raise ValueError("empty")
+        if data.get("mode") == "facebook_caption":
+            import re
+            hashtag_count = [0]
+
+            def keep_first_three(match):
+                hashtag_count[0] += 1
+                return match.group(0) if hashtag_count[0] <= 3 else ""
+
+            answer = re.sub(
+                r"#[A-Za-z0-9_\u0980-\u09FF]+",
+                keep_first_three,
+                answer
+            )
+            answer = re.sub(r"[ \t]{2,}", " ", answer).strip()
+
         return jsonify({"answer": answer})
     except Exception:
         return jsonify({"error": "Gemini থেকে উত্তর পাওয়া যায়নি। পরে আবার চেষ্টা করুন।"}), 502
