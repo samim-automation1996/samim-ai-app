@@ -9,120 +9,87 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+:root{
+  color-scheme:dark;
+  --bg:#07091d;--panel:rgba(18,24,58,.72);--panel2:rgba(26,31,75,.78);
+  --line:rgba(126,151,255,.24);--cyan:#61e8f5;--violet:#a78bfa;
+  --text:#f1f4ff;--muted:#aeb9df;--good:#62ead0;
+  --shadow:0 18px 55px rgba(0,0,0,.30);
+}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:#060b2a;color:#e6f6ff;font-family:system-ui,"Noto Sans Bengali",sans-serif;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
-h1{font-size:17px;font-weight:500;color:#8fd3ff;margin:14px 0 0;text-align:center}
-#cfg{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;background:none;border:0;color:#8fd3ff;font-size:20px}
-.orb{
-  position:relative;isolation:isolate;
-  width:min(46vw,200px);height:min(46vw,200px);
-  border-radius:50%;margin:28px 0 18px;
+html{min-height:100%;background:var(--bg);scroll-behavior:smooth}
+body{
+  min-height:100vh;margin:0;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px);
+  display:flex;flex-direction:column;align-items:center;gap:0;overflow-x:hidden;
+  color:var(--text);font-family:system-ui,"Noto Sans Bengali",sans-serif;
   background:
-    radial-gradient(circle at 38% 32%,#ffffff 0%,#c7a5ff 4%,transparent 18%),
-    radial-gradient(circle at 50% 50%,#8b35ff 0%,#4320bd 32%,#101b70 68%,#050b2a 100%);
-  box-shadow:0 0 25px #7d35ff,0 0 65px #4c36ff,0 0 100px rgba(0,220,255,.3),inset 0 0 35px #a66bff;
-  transition:transform .3s;
+    radial-gradient(ellipse at 50% -12%,rgba(91,75,205,.34),transparent 48%),
+    radial-gradient(ellipse at 0% 48%,rgba(0,185,210,.12),transparent 38%),
+    radial-gradient(ellipse at 100% 76%,rgba(123,73,222,.14),transparent 40%),
+    linear-gradient(160deg,#080b24 0%,#0b102d 48%,#08091d 100%);
+  background-attachment:fixed;
 }
-.orb::before{
-  content:"";position:absolute;inset:-15px;border-radius:50%;
-  border:3px solid transparent;
-  border-top-color:#d6a5ff;border-right-color:#35eaff;
-  filter:drop-shadow(0 0 8px #9b4dff);
-  animation:spin 4s linear infinite;
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.35;background-image:radial-gradient(1px 1px at 12% 18%,#fff 98%,transparent),radial-gradient(1px 1px at 82% 14%,#8eeeff 98%,transparent),radial-gradient(1px 1px at 70% 62%,#fff 98%,transparent),radial-gradient(1px 1px at 24% 78%,#a9a2ff 98%,transparent),radial-gradient(1px 1px at 92% 88%,#fff 98%,transparent);background-size:260px 240px}
+h1{width:100%;max-width:620px;margin:8px 0 0;text-align:center;font-size:clamp(20px,5vw,27px);font-weight:750;letter-spacing:.2px;color:#f4f4ff;text-shadow:0 0 24px rgba(125,126,255,.42)}
+h1:before{content:"SAMIM AI";display:block;margin-bottom:5px;font-size:12px;letter-spacing:4px;font-weight:800;color:var(--cyan)}
+#cfg{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:15px;width:42px;height:42px;border:1px solid var(--line);border-radius:15px;background:rgba(25,31,73,.75);color:#dce5ff;font-size:20px;box-shadow:0 8px 24px #0004;z-index:2}
+.orb{position:relative;isolation:isolate;width:min(42vw,174px);height:min(42vw,174px);flex:0 0 auto;border-radius:50%;margin:28px 0 17px;background:radial-gradient(circle at 37% 28%,#fff 0%,#d8c7ff 3%,transparent 17%),radial-gradient(circle at 50% 50%,#a45cff 0%,#5735d4 34%,#172c86 68%,#07102d 100%);box-shadow:0 0 24px #8c55ff,0 0 62px #5545e8,0 0 105px rgba(0,220,255,.22),inset 0 0 34px #c19bff;transition:transform .35s,filter .35s}
+.orb:before{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid transparent;border-top-color:#e0c4ff;border-right-color:#65f2ff;filter:drop-shadow(0 0 8px #a36bff);animation:spin 5s linear infinite}
+.orb:after{content:"";position:absolute;inset:-23px;border-radius:50%;border:1px dashed rgba(92,225,255,.7);transform:rotateX(65deg);animation:spin 10s linear infinite reverse}
+.orb.listen{animation:pulse 1s infinite alternate}.orb.listen:before{animation:spin 1.5s linear infinite}
+.orb.speak{animation:pulse .55s infinite alternate}.orb.speak:before{animation:spin .7s linear infinite}
+.orb.think{animation:pulse 1.6s infinite alternate;filter:hue-rotate(32deg)}.orb.think:before{animation:spin 2s linear infinite}
+@keyframes pulse{to{transform:scale(1.075)}}@keyframes spin{to{transform:rotate(360deg)}}
+#st{min-height:24px;margin:2px 0 13px;color:var(--good);font-size:14px;font-weight:650;letter-spacing:.2px;text-align:center}
+#log{flex:0 0 auto;width:100%;max-width:620px;min-height:190px;max-height:36vh;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px;border:1px solid rgba(109,224,244,.24);border-radius:24px;background:rgba(10,17,49,.70);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.05)}
+.m{max-width:92%;padding:12px 15px;border:1px solid rgba(255,255,255,.08);border-radius:18px;line-height:1.58;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.ai{align-self:flex-start;background:linear-gradient(135deg,rgba(20,93,145,.88),rgba(39,57,117,.88));border-bottom-left-radius:6px}
+.me{align-self:flex-end;background:linear-gradient(135deg,rgba(102,65,169,.94),rgba(72,62,148,.94));border-bottom-right-radius:6px}
+.row{display:flex;gap:10px;width:100%;max-width:620px;margin:10px 0}
+button{font-family:inherit;cursor:pointer;transition:transform .18s,border-color .18s,filter .18s,background .18s}
+button:active{transform:scale(.98)}button:disabled{opacity:.55;cursor:wait;filter:saturate(.5)}
+button.b{flex:1;min-width:0;padding:13px 12px;border:1px solid rgba(112,218,255,.35);border-radius:16px;background:linear-gradient(135deg,rgba(30,55,119,.92),rgba(36,36,103,.92));color:#f4f6ff;font-size:15px;font-weight:650;box-shadow:0 8px 22px rgba(0,0,0,.16)}
+button.b:hover{border-color:var(--cyan);filter:brightness(1.12)}.voice-active{background:linear-gradient(135deg,#087f83,#145c81)!important;border-color:#69f2dc!important;box-shadow:0 0 20px rgba(53,230,196,.18)!important}
+input,textarea,select{font:inherit;color:var(--text);outline:none}input{min-width:0}
+.row input{flex:1;border:1px solid var(--line);background:rgba(8,14,43,.88);border-radius:16px;padding:13px 16px;font-size:16px;box-shadow:inset 0 1px 5px #0003}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan)!important;box-shadow:0 0 0 3px rgba(97,232,245,.12)!important}
+.video-panel,.image-panel,.facebook-panel{width:100%;max-width:620px;margin:13px 0;padding:19px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,rgba(22,29,70,.84),rgba(17,22,55,.76));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.055)}
+.video-panel{border-top:2px solid rgba(160,139,250,.65)}.image-panel{border-top:2px solid rgba(97,232,245,.65)}.facebook-panel{border-top:2px solid rgba(73,143,255,.7);margin-bottom:22px}
+.video-panel h2,.image-panel h2,.facebook-panel h2{margin:0 0 14px;color:#eaf3ff;font-size:19px;font-weight:750;letter-spacing:.1px}
+.video-panel p,.facebook-panel p{color:var(--muted);line-height:1.55;font-size:14px}
+.video-panel label,.image-panel label,.facebook-panel label{display:block;margin:14px 0 7px;color:#cbd7f8;font-size:14px;font-weight:600}
+.video-panel input,.video-panel select,.image-panel textarea,.image-panel select,.facebook-panel textarea{display:block;width:100%;min-height:46px;padding:12px 13px;border:1px solid rgba(125,151,226,.32);border-radius:13px;background:rgba(7,13,40,.82);color:#f4f6ff;font-size:15px}
+.image-panel textarea,.facebook-panel textarea{resize:vertical;line-height:1.55}
+.video-panel input[type=file]{padding:9px;font-size:13px}.video-panel input[type=checkbox]{width:auto;min-height:0;accent-color:#62ead0}
+.video-panel small{display:block;margin-top:8px;color:#9eadd5;font-size:12px;line-height:1.5}
+.video-panel button,.image-panel button,.facebook-panel button{width:100%;min-height:47px;margin-top:15px;padding:12px 15px;border:1px solid rgba(105,238,226,.48);border-radius:14px;background:linear-gradient(110deg,#126d8c,#3344a0 58%,#5b3b9c);color:white;font-size:15px;font-weight:750;box-shadow:0 9px 24px rgba(17,90,150,.22)}
+.video-panel button:hover,.image-panel button:hover,.facebook-panel button:hover{filter:brightness(1.15);border-color:#8af7ed}
+#videoStatus,#imageStatus,#fbStatus{margin-top:12px;color:var(--good);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+#imagePreview{display:block;width:100%;height:auto;margin-top:15px;border:1px solid var(--line);border-radius:16px}
+#imageDownload{display:block;margin-top:12px;color:var(--cyan);font-weight:650;text-decoration:none}
+#fbPreview{margin-top:14px;padding:15px;border:1px solid rgba(125,151,226,.32);border-radius:15px;background:rgba(7,13,40,.82);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+#videoPreview{width:100%;margin-top:12px;border-radius:15px;background:#050713}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:rgba(139,157,220,.35);border-radius:8px}
+@media(min-width:700px){body{padding-left:24px;padding-right:24px}.orb{margin-top:32px}.row{gap:12px}.video-panel,.image-panel,.facebook-panel{padding:22px}}
+@media(max-width:380px){body{padding-left:11px;padding-right:11px}.row{gap:7px}button.b{padding:12px 7px;font-size:13px}.video-panel,.image-panel,.facebook-panel{padding:15px;border-radius:20px}.m{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<style>
+#savedVoiceScripts .saved-script {
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid rgba(120,150,255,.3);
+  border-radius: 16px;
+  background: rgba(20,30,70,.35);
 }
-.orb::after{
-  content:"";position:absolute;inset:-27px;border-radius:50%;
-  border:2px dashed rgba(70,220,255,.8);
-  transform:rotateX(65deg);
-  animation:spin 8s linear infinite reverse;
+#savedVoiceScripts .saved-script p {
+  line-height: 1.7;
+  font-size: 14px;
 }
-.orb.listen{animation:p 1s infinite alternate}
-.orb.listen::before{animation:spin 1.5s linear infinite}
-.orb.speak{animation:p .5s infinite alternate}
-.orb.speak::before{animation:spin .65s linear infinite}
-.orb.think{animation:p 1.6s infinite alternate;filter:hue-rotate(35deg)}
-.orb.think::before{animation:spin 2s linear infinite}
-@keyframes p{to{transform:scale(1.1)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-#st{color:#35e6c4;margin:6px 0 10px;min-height:22px}
-#log{flex:1;min-height:0;width:100%;max-width:560px;overflow-y:auto;border:1px solid #1fd6e8;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#0e1650}
-.m{padding:11px 15px;border-radius:18px;line-height:1.5;max-width:92%;white-space:pre-wrap;word-wrap:break-word}
-.ai{background:#055a96;align-self:flex-start}
-.me{background:#6a43a8;align-self:flex-end}
-.row{display:flex;gap:10px;width:100%;max-width:560px;margin:10px 0}
-button.b{flex:1;border:1px solid #1fd6e8;background:#13236e;color:#e6f6ff;border-radius:30px;padding:13px;font-size:16px}
-.voice-active{background:#087c80!important;border-color:#35e6c4!important}
-input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6ff;border-radius:30px;padding:13px 18px;font-size:16px;outline:none}
-
-.video-panel{
-  width:100%;max-width:560px;margin:12px 0 20px;
-  padding:16px;border:1px solid #765cff;border-radius:18px;
-  background:linear-gradient(145deg,#10194e,#21134d);
-}
-.video-panel h2{font-size:18px;color:#9ddcff;margin:0 0 12px}
-.video-panel label{display:block;margin:12px 0 6px;color:#b9dfff;font-size:14px}
-.video-panel input,.video-panel select{
-  width:100%;border:1px solid #5366b8;border-radius:10px;
-  padding:11px;background:#0d1550;color:#fff;font-size:15px;
-}
-.video-panel button{
-  width:100%;margin-top:14px;padding:12px;border:1px solid #35e6c4;
-  border-radius:12px;background:#123d70;color:white;font-size:16px;
-}
-.video-panel small{display:block;color:#a9b9df;margin-top:8px}
-#videoStatus{white-space:pre-wrap;margin-top:12px;color:#35e6c4}
-
-/* SAMIM AI IMAGE STUDIO */
-.image-panel {
-  width:100%;max-width:560px;margin:12px 0;
-  padding:16px;border:1px solid #35e6c4;
-  border-radius:18px;
-  background:linear-gradient(145deg,#10194e,#102d50);
-}
-.image-panel h2 {color:#9ddcff;font-size:19px;margin:0 0 12px}
-.image-panel label {display:block;margin:12px 0 6px;color:#b9dfff}
-.image-panel textarea,.image-panel select {
-  width:100%;padding:12px;border:1px solid #5366b8;
-  border-radius:10px;background:#0d1550;color:white;
-  font-size:15px;
-}
-.image-panel button {
-  width:100%;padding:13px;margin-top:12px;
-  border:1px solid #35e6c4;border-radius:12px;
-  background:#123d70;color:white;font-size:16px;
-}
-#imageStatus {margin-top:12px;color:#35e6c4;white-space:pre-wrap}
-#imagePreview {
-  display:block;width:100%;height:auto;margin-top:14px;
-  border-radius:12px;
-}
-#imageDownload {display:block;color:#35e6c4;margin-top:12px}
-
-
-/* SAMIM AI FACEBOOK MANAGER */
-.facebook-panel{
-  width:100%;max-width:560px;margin:12px 0 20px;
-  padding:16px;border:1px solid #1877f2;border-radius:18px;
-  background:linear-gradient(145deg,#10194e,#102d50);
-}
-.facebook-panel h2{font-size:19px;color:#9ddcff;margin:0 0 12px}
-.facebook-panel label{display:block;margin:12px 0 6px;color:#b9dfff}
-.facebook-panel textarea{
-  width:100%;padding:12px;border:1px solid #5366b8;
-  border-radius:10px;background:#0d1550;color:white;
-  font-size:15px;resize:vertical;
-}
-.facebook-panel button{
-  width:100%;padding:13px;margin-top:12px;
-  border:1px solid #35e6c4;border-radius:12px;
-  background:#123d70;color:white;font-size:16px;
-}
-#fbStatus{margin-top:12px;color:#35e6c4;white-space:pre-wrap}
-#fbPreview{
-  margin-top:14px;padding:14px;border:1px solid #5366b8;
-  border-radius:12px;background:#0d1550;white-space:pre-wrap;
-  overflow-wrap:anywhere;line-height:1.6;
+#savedVoiceScripts .saved-script button {
+  margin-top: 8px;
 }
 </style>
 </head>
@@ -136,6 +103,61 @@ input{flex:1;min-width:0;border:1px solid #1fd6e8;background:#0d1550;color:#e6f6
 <div class="row" style="margin-top:0"><button class="b" id="maleBtn">♂ Male Voice</button><button class="b" id="femaleBtn">♀ Female Voice</button></div>
 <div class="row" style="margin-top:0"><input id="inp" placeholder="এখানে প্রশ্ন লিখুন..." autocomplete="off"><button class="b" id="send" style="flex:0 0 auto;padding:13px 22px">পাঠান</button></div>
 
+
+<section class="image-panel" id="voiceStudio">
+  <h2>🎙️ SAMIM AI Voice Studio</h2>
+
+  <label for="voiceText">যে লেখার ভয়েস তৈরি করতে চান</label>
+  <textarea id="voiceText" rows="6" maxlength="600"
+    placeholder="এখানে আপনার বাংলা স্ক্রিপ্ট পেস্ট করুন..."></textarea>
+
+  <label for="studioVoice">ভয়েস নির্বাচন করুন</label>
+  <select id="studioVoice">
+    <option value="male">♂ Male Voice</option>
+    <option value="female">♀ Female Voice</option>
+  </select>
+
+  <button type="button" id="voiceGenerate">🎙️ Generate Voice</button>
+
+  <div id="voiceStatus" role="status"></div>
+
+  <audio id="voicePlayer" controls hidden
+    style="width:100%;margin-top:15px"></audio>
+
+  <a id="voiceDownload" hidden download="samim-ai-voice.mp3"
+    style="display:block;margin-top:12px;color:var(--cyan);font-weight:650;text-decoration:none">
+    ⬇️ ভয়েস ডাউনলোড করুন
+  </a>
+</section>
+
+<section class="image-panel" id="savedVoiceScripts">
+  <h2>📚 Saved Voice Scripts</h2>
+  <p>পছন্দের স্ক্রিপ্ট বেছে নিয়ে সরাসরি ভয়েস তৈরি করুন।</p>
+
+  <div class="saved-script">
+    <h3>1. 🤖 AI ও ভবিষ্যৎ</h3>
+    <p>যে কাজে আপনার ঘণ্টার পর ঘণ্টা সময় লাগে, AI সেই কাজের কিছু অংশ করে দিতে পারে মাত্র কয়েক সেকেন্ডে। তাহলে কি মানুষ হেরে যাচ্ছে? একদমই নয়! AI এখন লিখতে পারে, ছবি তৈরি করতে পারে, এমনকি কোডও লিখতে পারে। তাই কাজের ধরন বদলে যাচ্ছে। কিন্তু মনে রাখবেন, AI ভুলও করতে পারে। কোনটা সঠিক, কোনটা প্রয়োজনীয়, সেই সিদ্ধান্ত মানুষকেই নিতে হয়। আসল প্রতিযোগিতা মানুষ আর AI-এর মধ্যে নয়। বরং যে AI ব্যবহার করতে শিখবে, সে অনেকটাই এগিয়ে থাকবে। আপনি শিখছেন তো?</p>
+    <button type="button" class="b useVoiceScript" data-script="ai">ব্যবহার করুন</button>
+  </div>
+
+  <div class="saved-script">
+    <h3>2. ❤️ মায়ের ভালোবাসা</h3>
+    <p>মা হলো এমন একজন মানুষ, যিনি নিজের সব সুখ বিসর্জন দিয়ে আমাদের মুখে হাসি ফোটান। মায়ের ভালোবাসা পৃথিবীর সবচেয়ে নিঃস্বার্থ ভালোবাসা। সারাদিন হাজার ব্যস্ততার পরেও মা আমাদের ভালোবেসে যান, কোনো চাওয়া ছাড়াই। মায়ের মতো আপনজন পৃথিবীতে আর কেউ হতে পারে না। আপনার জীবনে মায়ের অবদান কেমন? কমেন্টে এক লাইনে জানান।</p>
+    <button type="button" class="b useVoiceScript" data-script="mother">ব্যবহার করুন</button>
+  </div>
+
+  <div class="saved-script">
+    <h3>3. 🌟 জীবনে এগিয়ে যাওয়ার অনুপ্রেরণা</h3>
+    <p>জীবনে সফল হতে হলে শুধু স্বপ্ন দেখলেই হবে না। সেই স্বপ্ন পূরণের জন্য প্রতিদিন একটু একটু করে চেষ্টা করতে হবে। পথে বাধা আসবে, মানুষ নিরুৎসাহিত করবে। কিন্তু নিজের লক্ষ্য থেকে সরে যাবেন না। মনে রাখবেন, ছোট ছোট প্রচেষ্টাই একদিন বড় সাফল্যের পথ তৈরি করে। আজ থেকেই শুরু করুন।</p>
+    <button type="button" class="b useVoiceScript" data-script="success">ব্যবহার করুন</button>
+  </div>
+
+  <div class="saved-script">
+    <h3>4. 💙 নরম ও আবেগপূর্ণ</h3>
+    <p>কিছু কথা মুখে বলা যায় না। কিছু অনুভূতি হৃদয়ের গভীরে লুকিয়ে থাকে। সময় বদলায়, মানুষ বদলায়, বদলে যায় জীবনের অনেক গল্প। তবুও কিছু স্মৃতি থেকে যায় সারাজীবন। হয়তো সেই স্মৃতিগুলোই আমাদের জীবনের সবচেয়ে সুন্দর অধ্যায়।</p>
+    <button type="button" class="b useVoiceScript" data-script="emotional">ব্যবহার করুন</button>
+  </div>
+</section>
 
 <section class="image-panel" id="imageGenerator">
   <h2>🎨 SAMIM AI Image Studio</h2>
@@ -419,7 +441,9 @@ $("inp").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
   $("femaleBtn").onclick = () => selectVoice("female");
   selectVoice(voiceGender, true);
 
-  $("cfg").onclick = () => alert("Gemini ও Sarvam API Render Backend-এ রাখা আছে।");
+
+
+
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 $("mic").onclick = () => {
@@ -444,57 +468,16 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 const imageStatus = $("imageStatus");
 const imagePreview = $("imagePreview");
 const imageDownload = $("imageDownload");
+const imageButton = $("imageRun");
 
-$("imageRun").addEventListener("click", async () => {
-  const prompt = $("imagePrompt").value.trim();
-  const ratio = $("imageRatio").value;
-  const button = $("imageRun");
-
-  if (!prompt) {
-    imageStatus.textContent = "আগে ছবির বর্ণনা লিখুন।";
-    return;
-  }
-
-  button.disabled = true;
-  imageStatus.textContent = "AI ছবি তৈরি করছে... একটু অপেক্ষা করুন।";
-  imagePreview.hidden = true;
-  imageDownload.hidden = true;
-
-  try {
-    const response = await fetch(API_BASE + "/image/generate", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({prompt, ratio})
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "ছবি তৈরি করা যায়নি।");
-    }
-
-    if (!data.image) {
-      throw new Error("সার্ভার থেকে ছবি পাওয়া যায়নি।");
-    }
-
-    const mime = data.mime_type || "image/png";
-    const imageUrl = "data:" + mime + ";base64," + data.image;
-
-    imagePreview.src = imageUrl;
-    imagePreview.hidden = false;
-
-    imageDownload.href = imageUrl;
-    imageDownload.hidden = false;
-
-    imageStatus.textContent = "ছবি সফলভাবে তৈরি হয়েছে!";
-  } catch (error) {
-    imageStatus.textContent = "সমস্যা: " + error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
+imageButton.disabled = true;
+imageStatus.textContent =
+  "ছবি তৈরি সাময়িকভাবে বন্ধ। Google API-এর Free Tier সীমাবদ্ধতার কারণে এই সুবিধাটি এখন পাওয়া যাচ্ছে না। SAMIM AI-এর অন্যান্য সুবিধা ব্যবহার করতে পারবেন।";
+imagePreview.hidden = true;
+imageDownload.hidden = true;
 
 // ===== END IMAGE STUDIO =====
+
 
 
 // SAMIM AI VIDEO EDITOR
@@ -700,6 +683,154 @@ $("videoRun").addEventListener("click", async () => {
 })();
 // ===== END SAMIM FACEBOOK MANAGER LOGIC =====
 
+</script>
+
+<script>
+(() => {
+  const textBox = document.getElementById("voiceText");
+  const voiceSelect = document.getElementById("studioVoice");
+  const generateBtn = document.getElementById("voiceGenerate");
+  const status = document.getElementById("voiceStatus");
+  const player = document.getElementById("voicePlayer");
+  const download = document.getElementById("voiceDownload");
+
+  if (!textBox || !voiceSelect || !generateBtn || !status || !player || !download) return;
+
+  const scripts = {
+    ai: "যে কাজে আপনার ঘণ্টার পর ঘণ্টা সময় লাগে, AI সেই কাজের কিছু অংশ করে দিতে পারে মাত্র কয়েক সেকেন্ডে। তাহলে কি মানুষ হেরে যাচ্ছে? একদমই নয়! AI এখন লিখতে পারে, ছবি তৈরি করতে পারে, এমনকি কোডও লিখতে পারে। তাই কাজের ধরন বদলে যাচ্ছে। কিন্তু মনে রাখবেন, AI ভুলও করতে পারে। কোনটা সঠিক, কোনটা প্রয়োজনীয়, সেই সিদ্ধান্ত মানুষকেই নিতে হয়। আসল প্রতিযোগিতা মানুষ আর AI-এর মধ্যে নয়। বরং যে AI ব্যবহার করতে শিখবে, সে অনেকটাই এগিয়ে থাকবে। আপনি শিখছেন তো?",
+    mother: "মা হলো এমন একজন মানুষ, যিনি নিজের সব সুখ বিসর্জন দিয়ে আমাদের মুখে হাসি ফোটান। মায়ের ভালোবাসা পৃথিবীর সবচেয়ে নিঃস্বার্থ ভালোবাসা। সারাদিন হাজার ব্যস্ততার পরেও মা আমাদের ভালোবেসে যান, কোনো চাওয়া ছাড়াই। মায়ের মতো আপনজন পৃথিবীতে আর কেউ হতে পারে না। আপনার জীবনে মায়ের অবদান কেমন? কমেন্টে এক লাইনে জানান।",
+    success: "জীবনে সফল হতে হলে শুধু স্বপ্ন দেখলেই হবে না। সেই স্বপ্ন পূরণের জন্য প্রতিদিন একটু একটু করে চেষ্টা করতে হবে। পথে বাধা আসবে, মানুষ নিরুৎসাহিত করবে। কিন্তু নিজের লক্ষ্য থেকে সরে যাবেন না। মনে রাখবেন, ছোট ছোট প্রচেষ্টাই একদিন বড় সাফল্যের পথ তৈরি করে। আজ থেকেই শুরু করুন।",
+    emotional: "কিছু কথা মুখে বলা যায় না। কিছু অনুভূতি হৃদয়ের গভীরে লুকিয়ে থাকে। সময় বদলায়, মানুষ বদলায়, বদলে যায় জীবনের অনেক গল্প। তবুও কিছু স্মৃতি থেকে যায় সারাজীবন। হয়তো সেই স্মৃতিগুলোই আমাদের জীবনের সবচেয়ে সুন্দর অধ্যায়।"
+  };
+
+  document.querySelectorAll(".useVoiceScript").forEach(button => {
+    button.addEventListener("click", () => {
+      const selected = scripts[button.dataset.script];
+      if (!selected) return;
+      textBox.value = selected;
+      status.textContent = "স্ক্রিপ্ট Voice Studio-তে যোগ হয়েছে। এবার ভয়েস নির্বাচন করে Generate Voice চাপুন।";
+      document.getElementById("voiceStudio").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  let audioUrl = null;
+
+  generateBtn.addEventListener("click", async () => {
+    const text = textBox.value.trim();
+
+    if (!text) {
+      status.textContent = "আগে কিছু লেখা পেস্ট করুন।";
+      return;
+    }
+
+    if (text.length > 600) {
+      status.textContent = "সর্বোচ্চ ৬০০ অক্ষরের লেখা দিন।";
+      return;
+    }
+
+    generateBtn.disabled = true;
+    status.textContent = "ভয়েস তৈরি হচ্ছে... একটু অপেক্ষা করুন।";
+
+    try {
+      const response = await fetch(API_BASE + "/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: clean(text).slice(0, 600),
+          gender: voiceSelect.value
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      const blob = await response.blob();
+
+      if (!blob.size) {
+        throw new Error("Empty audio");
+      }
+
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+
+      audioUrl = URL.createObjectURL(blob);
+      player.src = audioUrl;
+      player.hidden = false;
+      player.load();
+
+      download.href = audioUrl;
+      download.download = "samim-ai-" + voiceSelect.value + "-voice.mp3";
+      download.hidden = false;
+
+      status.textContent = "ভয়েস তৈরি হয়েছে! এখন শুনুন অথবা ডাউনলোড করুন।";
+    } catch (error) {
+      console.error("Voice Studio:", error);
+      status.textContent = "ভয়েস তৈরি হয়নি। ইন্টারনেট বা সার্ভার পরীক্ষা করুন।";
+    } finally {
+      generateBtn.disabled = false;
+    }
+  });
+})();
+</script>
+
+<div id="settingsPanel" hidden style="position:fixed;inset:0;z-index:9999;background:rgba(3,7,25,.82);backdrop-filter:blur(12px);padding:20px;display:none;align-items:center;justify-content:center">
+  <section style="width:100%;max-width:430px;padding:22px;border:1px solid rgba(120,150,255,.35);border-radius:24px;background:linear-gradient(145deg,#111a3b,#241b49);box-shadow:0 20px 70px #0009;color:#eef2ff">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h2 style="margin:0">⚙️ SAMIM AI Settings</h2>
+      <button id="closeSettings" type="button" style="border:0;background:transparent;color:white;font-size:25px">×</button>
+    </div>
+    <p style="color:#aebbe8;font-size:13px">Premium Glass • Cosmic Infinity</p>
+    <hr style="border-color:#ffffff22">
+    <p><strong>🎙️ Voice নির্বাচন</strong></p>
+    <div style="display:flex;gap:10px">
+      <button id="settingsMale" type="button" class="b">♂ Male Voice</button>
+      <button id="settingsFemale" type="button" class="b">♀ Female Voice</button>
+    </div>
+    <p style="margin-top:22px"><strong>🧠 Memory ও Chat History</strong></p>
+    <p style="font-size:13px;color:#bdc8e9;line-height:1.6">SAMIM AI আপনার ব্রাউজারে সংরক্ষিত কথোপকথন ব্যবহার করতে পারে। এই প্যানেল থেকে কোনো Memory বা History মুছে ফেলা হবে না।</p>
+    <hr style="border-color:#ffffff22">
+    <p><strong>🔐 API নিরাপত্তা</strong></p>
+    <p style="font-size:13px;color:#bdc8e9;line-height:1.6">Gemini ও Sarvam API Key Render Backend-এ রাখা আছে। এই অ্যাপে API Key দেখানো হয় না।</p>
+    <p style="margin:18px 0 0;color:#8deee5;font-size:13px">SAMIM AI • Version 2.0</p>
+  </section>
+</div>
+\n
+<script>
+(() => {
+  const panel = document.getElementById("settingsPanel");
+  const cfg = document.getElementById("cfg");
+  const close = document.getElementById("closeSettings");
+  const male = document.getElementById("settingsMale");
+  const female = document.getElementById("settingsFemale");
+
+  if (!panel || !cfg || !close || !male || !female) {
+    console.error("SAMIM AI Settings: element missing");
+    return;
+  }
+
+  cfg.addEventListener("click", () => {
+    panel.hidden = false;
+    panel.style.display = "flex";
+  });
+
+  const hideSettings = () => {
+    panel.style.display = "none";
+    panel.hidden = true;
+  };
+
+  close.addEventListener("click", hideSettings);
+  panel.addEventListener("click", e => {
+    if (e.target === panel) hideSettings();
+  });
+
+  male.addEventListener("click", () => {
+    if (typeof selectVoice === "function") selectVoice("male");
+  });
+
+  female.addEventListener("click", () => {
+    if (typeof selectVoice === "function") selectVoice("female");
+  });
+})();
 </script>
 </body>
 </html>
