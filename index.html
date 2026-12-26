@@ -8,16 +8,6 @@
 <meta name="theme-color" content="#060b2a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
-    "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
-    "@interviewflowai/talking-avatar": "https://cdn.jsdelivr.net/npm/@interviewflowai/talking-avatar@0.3.0/dist/index.js"
-  }
-}
-</script>
-
 <style>
 :root{
   color-scheme:dark;
@@ -43,46 +33,13 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 h1{width:100%;max-width:620px;margin:8px 0 0;text-align:center;font-size:clamp(20px,5vw,27px);font-weight:750;letter-spacing:.2px;color:#f4f4ff;text-shadow:0 0 24px rgba(125,126,255,.42)}
 h1:before{content:"SAMIM AI";display:block;margin-bottom:5px;font-size:12px;letter-spacing:4px;font-weight:800;color:var(--cyan)}
 #cfg{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:15px;width:42px;height:42px;border:1px solid var(--line);border-radius:15px;background:rgba(25,31,73,.75);color:#dce5ff;font-size:20px;box-shadow:0 8px 24px #0004;z-index:2}
-
-.orb{
-position:relative;isolation:isolate;
-width:min(48vw,190px);height:min(48vw,190px);
-flex:0 0 auto;margin:28px 0 17px;
-display:grid;place-items:center;border-radius:50%;
-background:radial-gradient(circle,rgba(45,115,255,.16),transparent 70%);
-filter:drop-shadow(0 0 22px rgba(83,115,255,.4));
-transition:transform .35s,filter .35s
-}
-.orb-core{
-position:absolute;width:45%;height:45%;border-radius:50%;
-background:radial-gradient(circle at 35% 28%,#fff,#b9faff 10%,#56c9ff 28%,#6550e9 65%,#17104f);
-box-shadow:0 0 18px #67dfff,0 0 42px #6955ff,0 0 75px rgba(55,150,255,.6);
-animation:coreGlow 2.8s ease-in-out infinite alternate
-}
-.orb-ring{position:absolute;border-radius:50%;pointer-events:none}
-.orb-ring.one{
-inset:10%;border:2px solid transparent;border-top-color:#65f5ff;
-border-bottom-color:#9b69ff;filter:drop-shadow(0 0 7px #59dfff);
-transform:rotateX(65deg);animation:orbitOne 5s linear infinite
-}
-.orb-ring.two{
-inset:2%;border:1px dashed rgba(139,119,255,.9);
-transform:rotateY(68deg);animation:orbitTwo 8s linear infinite
-}
-.orb-ring.three{
-inset:19%;border:1px solid rgba(100,238,255,.75);
-border-left-color:transparent;border-right-color:transparent;
-transform:rotateX(72deg);animation:orbitOne 3.5s linear infinite reverse
-}
-.orb.listen,.orb.speak,.orb.think{animation:pulse 1s infinite alternate}
-.orb.listen .orb-ring{animation-duration:1.5s}
-.orb.speak .orb-ring{animation-duration:.7s}
-.orb.think .orb-ring{animation-duration:2s}
-@keyframes pulse{to{transform:scale(1.075)}}
-@keyframes coreGlow{to{transform:scale(1.12);filter:brightness(1.3)}}
-@keyframes orbitOne{to{transform:rotateX(65deg) rotateZ(360deg)}}
-@keyframes orbitTwo{to{transform:rotateY(68deg) rotateZ(360deg)}}
-}@keyframes spin{to{transform:rotate(360deg)}}
+.orb{position:relative;isolation:isolate;width:min(42vw,174px);height:min(42vw,174px);flex:0 0 auto;border-radius:50%;margin:28px 0 17px;background:radial-gradient(circle at 37% 28%,#fff 0%,#d8c7ff 3%,transparent 17%),radial-gradient(circle at 50% 50%,#a45cff 0%,#5735d4 34%,#172c86 68%,#07102d 100%);box-shadow:0 0 24px #8c55ff,0 0 62px #5545e8,0 0 105px rgba(0,220,255,.22),inset 0 0 34px #c19bff;transition:transform .35s,filter .35s}
+.orb:before{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid transparent;border-top-color:#e0c4ff;border-right-color:#65f2ff;filter:drop-shadow(0 0 8px #a36bff);animation:spin 5s linear infinite}
+.orb:after{content:"";position:absolute;inset:-23px;border-radius:50%;border:1px dashed rgba(92,225,255,.7);transform:rotateX(65deg);animation:spin 10s linear infinite reverse}
+.orb.listen{animation:pulse 1s infinite alternate}.orb.listen:before{animation:spin 1.5s linear infinite}
+.orb.speak{animation:pulse .55s infinite alternate}.orb.speak:before{animation:spin .7s linear infinite}
+.orb.think{animation:pulse 1.6s infinite alternate;filter:hue-rotate(32deg)}.orb.think:before{animation:spin 2s linear infinite}
+@keyframes pulse{to{transform:scale(1.075)}}@keyframes spin{to{transform:rotate(360deg)}}
 #st{min-height:24px;margin:2px 0 13px;color:var(--good);font-size:14px;font-weight:650;letter-spacing:.2px;text-align:center}
 #log{flex:0 0 auto;width:100%;max-width:620px;min-height:190px;max-height:36vh;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px;border:1px solid rgba(109,224,244,.24);border-radius:24px;background:rgba(10,17,49,.70);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.05)}
 .m{max-width:92%;padding:12px 15px;border:1px solid rgba(255,255,255,.08);border-radius:18px;line-height:1.58;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
@@ -118,147 +75,6 @@ input:focus,textarea:focus,select:focus{border-color:var(--cyan)!important;box-s
 @media(min-width:700px){body{padding-left:24px;padding-right:24px}.orb{margin-top:32px}.row{gap:12px}.video-panel,.image-panel,.facebook-panel{padding:22px}}
 @media(max-width:380px){body{padding-left:11px;padding-right:11px}.row{gap:7px}button.b{padding:12px 7px;font-size:13px}.video-panel,.image-panel,.facebook-panel{padding:15px;border-radius:20px}.m{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-
-/* ===== PREMIUM COSMIC DASHBOARD ===== */
-#premiumDashboard{
-  width:100%;max-width:620px;margin:4px 0 18px;
-}
-.dashboard-heading{
-  display:flex;justify-content:space-between;align-items:center;
-  margin:0 2px 12px;
-}
-.dashboard-heading h2{font-size:17px;margin:0;color:#f1f4ff}
-.dashboard-heading span{font-size:11px;color:var(--cyan);letter-spacing:1px}
-.dashboard-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;
-}
-.dash-card{
-  position:relative;overflow:hidden;min-height:100px;
-  display:flex;flex-direction:column;justify-content:center;gap:7px;
-  padding:15px;text-decoration:none;color:var(--text);
-  border:1px solid rgba(115,190,255,.27);border-radius:19px;
-  background:linear-gradient(145deg,rgba(28,47,101,.78),rgba(21,22,66,.82));
-  box-shadow:0 10px 28px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06);
-  transition:transform .2s,border-color .2s,box-shadow .2s;
-}
-.dash-card:before{
-  content:"";position:absolute;width:90px;height:90px;right:-35px;top:-38px;
-  border-radius:50%;background:rgba(91,220,255,.12);filter:blur(8px);
-}
-.dash-card:active{transform:scale(.97)}
-.dash-card:hover{border-color:var(--cyan);box-shadow:0 0 22px rgba(97,232,245,.14)}
-.dash-icon{font-size:27px}
-.dash-title{font-size:14px;font-weight:750}
-.dash-sub{font-size:11px;color:var(--muted)}
-.dash-card.featured{
-  grid-column:span 2;min-height:86px;
-  flex-direction:row;align-items:center;
-  background:linear-gradient(110deg,rgba(15,112,137,.7),rgba(69,49,137,.78));
-  border-color:rgba(97,232,245,.48);
-}
-@media(prefers-reduced-motion:reduce){
-  .dash-card{transition:none}
-}
-
-
-/* SAMIM AI HUMAN AVATAR */
-.orb {
-  width:min(82vw,330px)!important;
-  height:min(82vw,330px)!important;
-  margin:22px 0 17px!important;
-  border-radius:28px!important;
-  background:transparent!important;
-  filter:none!important;
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-}
-.orb .orb-ring,.orb .orb-core {display:none!important}
-.avatar-frame {
-  position:relative;width:100%;height:100%;
-  overflow:hidden;border-radius:28px;
-  border:2px solid rgba(91,220,255,.7);
-  box-shadow:0 0 22px #36cfff88,0 0 55px #6855ff66;
-  transition:transform .3s,box-shadow .3s;
-}
-.avatar-image {
-  width:100%;height:100%;display:block;
-  object-fit:cover;object-position:center 35%;
-}
-.avatar-aura {
-  position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,transparent 65%,rgba(12,20,65,.48));
-}
-.orb.listen .avatar-frame {
-  box-shadow:0 0 28px #43eaff,0 0 65px #6955ff;
-  animation:avatarListen 1.2s ease-in-out infinite alternate;
-}
-.orb.speak .avatar-frame {
-  box-shadow:0 0 35px #55f5ff,0 0 75px #6555ff;
-  animation:avatarSpeak .55s ease-in-out infinite alternate;
-}
-.orb.think .avatar-frame {
-  box-shadow:0 0 25px #a58aff,0 0 60px #6555ff;
-}
-@keyframes avatarListen {to{transform:scale(1.025)}}
-@keyframes avatarSpeak {to{transform:scale(1.018)}}
-\n
-/* SAMIM AI AVATAR ANIMATIONS */
-.orb:not(.listen):not(.speak):not(.think) .avatar-frame {
-  animation: avatarIdle 4s ease-in-out infinite;
-}
-.orb.listen .avatar-image {
-  animation: avatarListenImage 1.2s ease-in-out infinite alternate;
-}
-.orb.speak .avatar-image {
-  animation: avatarSpeakImage .65s ease-in-out infinite alternate;
-}
-.orb.listen .avatar-aura {
-  animation: auraListen .9s ease-in-out infinite alternate;
-}
-.orb.speak .avatar-aura {
-  animation: auraSpeak .5s ease-in-out infinite alternate;
-}
-@keyframes avatarIdle {
-  0%,100% {transform:translateY(0) scale(1)}
-  50% {transform:translateY(-5px) scale(1.012)}
-}
-@keyframes avatarListenImage {
-  to {transform:scale(1.018)}
-}
-@keyframes avatarSpeakImage {
-  to {transform:scale(1.025) translateY(-2px)}
-}
-@keyframes auraListen {
-  to {background:rgba(35,190,255,.13)}
-}
-@keyframes auraSpeak {
-  to {background:rgba(110,75,255,.18)}
-}
-@media (prefers-reduced-motion: reduce) {
-  .avatar-frame,.avatar-image,.avatar-aura {
-    animation:none!important;
-  }
-}
-
-
-/* SAMIM AI 3D TOUCH PARALLAX */
-.orb {
-  perspective: 900px;
-  touch-action: pan-y;
-}
-.avatar-frame {
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform .18s ease-out;
-}
-.avatar-image {
-  transform: translateZ(18px);
-  backface-visibility: hidden;
-}
-.avatar-aura {
-  transform: translateZ(28px);
-}
-
 </style>
 <style>
 #savedVoiceScripts .saved-script {
@@ -275,33 +91,6 @@ input:focus,textarea:focus,select:focus{border-color:var(--cyan)!important;box-s
 #savedVoiceScripts .saved-script button {
   margin-top: 8px;
 }
-#avatar3d {
-  width: min(90vw, 390px);
-  height: min(90vw, 390px);
-  margin: 20px 0 17px;
-  border: 2px solid rgba(91,220,255,.7);
-  border-radius: 28px;
-  overflow: hidden;
-  background: radial-gradient(circle, #18275b, #07091d);
-  box-shadow: 0 0 28px #36cfff88, 0 0 60px #6855ff66;
-}
-#avatar3d canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-#avatar3d[hidden] { display: none; }
-#avatarMode button {
-  padding: 11px 16px;
-  border: 1px solid rgba(91,220,255,.5);
-  border-radius: 14px;
-  color: var(--text);
-  background: var(--panel2);
-}
-#avatarMode button.active {
-  background: linear-gradient(120deg,#176c91,#5540a5);
-  box-shadow: 0 0 16px #36cfff66;
-}
 </style>
 </head>
 <body>
@@ -310,53 +99,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--cyan)!important;box-s
 
 <button id="cfg" aria-label="সেটিংস">⚙️</button>
 <h1>তোমার নিজের বাংলা AI Assistant</h1>
-<div id="orb" class="orb" role="button" tabindex="0" aria-label="SAMIM AI Avatar">
-  <div class="avatar-frame">
-    <img src="samim-avatar.png" class="avatar-image" alt="SAMIM AI Digital Human">
-    <div class="avatar-aura"></div>
-  </div>
-</div>
-<div id="avatar3d" hidden aria-label="SAMIM AI 3D Avatar"></div>
-<div id="avatarMode" style="display:flex;gap:10px;margin:0 0 14px">
-  <button type="button" id="photoMode">📷 Photo</button>
-  <button type="button" id="threeDMode">🧑‍💻 3D Avatar</button>
-</div>
+<div id="orb" class="orb"></div>
 <div id="st">আমি প্রস্তুত</div>
-
-<div id="premiumDashboard">
-  <div class="dashboard-heading">
-    <h2>✨ AI Control Center</h2>
-    <span>YOUR AI STUDIO</span>
-  </div>
-  <nav class="dashboard-grid" aria-label="SAMIM AI Features">
-    <a class="dash-card featured" href="#log">
-      <span class="dash-icon">🧠</span>
-      <span><span class="dash-title">SAMIM AI Assistant</span><br>
-      <span class="dash-sub">আপনার AI-এর সঙ্গে কথা বলুন</span></span>
-    </a>
-    <a class="dash-card" href="#voiceStudio">
-      <span class="dash-icon">🎙️</span>
-      <span class="dash-title">Voice Studio</span>
-      <span class="dash-sub">বাংলা ভয়েস তৈরি</span>
-    </a>
-    <a class="dash-card" href="#imageGenerator">
-      <span class="dash-icon">🎨</span>
-      <span class="dash-title">Image Studio</span>
-      <span class="dash-sub">AI Creative Studio</span>
-    </a>
-    <a class="dash-card" href="#videoEditor">
-      <span class="dash-icon">🎬</span>
-      <span class="dash-title">Video Editor</span>
-      <span class="dash-sub">ভিডিও এডিটিং</span>
-    </a>
-    <a class="dash-card" href="#facebookManager">
-      <span class="dash-icon">📘</span>
-      <span class="dash-title">Facebook Manager</span>
-      <span class="dash-sub">পোস্ট ক্যাপশন তৈরি</span>
-    </a>
-  </nav>
-</div>
-
 <div id="log"></div>
 <div class="row"><button class="b" id="mic">🎤 কথা বলুন</button><button class="b" id="stop">🔇 বন্ধ</button></div>
 <div class="row" style="margin-top:0"><button class="b" id="maleBtn">♂ Male Voice</button><button class="b" id="femaleBtn">♀ Female Voice</button></div>
@@ -442,7 +186,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--cyan)!important;box-s
   </a>
 </section>
 
-<section class="video-panel" id="videoEditor">
+<section class="video-panel">
   <h2>🎬 SAMIM AI Video Editor</h2>
 
   <label for="videoToken">Private Video Token</label>
@@ -554,91 +298,30 @@ function setState(s){
   $("orb").className = "orb " + s;
   $("st").textContent = { idle: "আমি প্রস্তুত", listen: "আমি শুনছি", think: "ভাবছি...", speak: "বলছি..." }[s];
 }
-$("orb").addEventListener("click", () => {
-  speak("হ্যাঁ, বলুন। আমি শুনছি।");
-});
-$("orb").addEventListener("keydown", e => {
-  if (e.key === "Enter" || e.key === " ") {
-    e.preventDefault();
-    speak("হ্যাঁ, বলুন। আমি শুনছি।");
-  }
-});
-
-/* SAMIM AI 3D TOUCH CONTROL */
-(() => {
-  const orb = document.getElementById("orb");
-  const frame = orb?.querySelector(".avatar-frame");
-  if (!orb || !frame) return;
-
-  orb.addEventListener("pointermove", e => {
-    const r = orb.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-
-    frame.style.transition = "transform .08s ease-out";
-    frame.style.transform =
-      `rotateY(${x * 22}deg) rotateX(${-y * 18}deg) scale(1.025)`;
-  });
-
-  function resetAvatar() {
-    frame.style.transition = "transform .55s ease";
-    frame.style.transform = "";
-  }
-
-  orb.addEventListener("pointerleave", resetAvatar);
-  orb.addEventListener("pointerup", resetAvatar);
-  orb.addEventListener("pointercancel", resetAvatar);
-})();
-
 const clean = t => t.replace(/[*#`_>]+/g, " ").replace(/\s+/g, " ").trim();
 async function speak(t){
   try {
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio = null;
-    }
-    if (window.samimTalkingAvatar) {
-      window.samimTalkingAvatar.stopSpeaking();
-    }
-
+    if (currentAudio) currentAudio.pause();
     const r = await fetch(API_BASE + "/tts", {
       method: "POST",
       headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({
-        text: clean(t).slice(0,600),
-        gender: voiceGender
-      })
+      body: JSON.stringify({text:clean(t).slice(0,600), gender:voiceGender})
     });
-
     if (!r.ok) throw new Error("Voice service unavailable");
-    const blob = await r.blob();
-
-    if (window.samimAvatarMode === "3d") {
-      if (!window.samimTalkingAvatar) {
-        throw new Error("3D Avatar is not ready");
-      }
-      $("st").textContent = "বলছি...";
-      await window.samimTalkingAvatar.speak(blob);
+    const url = URL.createObjectURL(await r.blob());
+    const audio = new Audio(url);
+    currentAudio = audio;
+    audio.onplay = () => setState("speak");
+    audio.onended = audio.onerror = () => {
+      URL.revokeObjectURL(url);
+      if (currentAudio === audio) currentAudio = null;
       setState("idle");
-    } else {
-      const url = URL.createObjectURL(blob);
-      const audio = new Audio(url);
-      currentAudio = audio;
-
-      audio.onplay = () => setState("speak");
-      audio.onended = audio.onerror = () => {
-        URL.revokeObjectURL(url);
-        if (currentAudio === audio) currentAudio = null;
-        setState("idle");
-      };
-
-      await audio.play();
-    }
+    };
+    await audio.play();
   } catch(e) {
     currentAudio = null;
     setState("idle");
-    console.error("Voice error:", e);
-    add("ai", "বস, ভয়েস চালু করা যায়নি। আবার চেষ্টা করুন।");
+    add("ai", "বস, ভয়েস চালু করা যায়নি। পরে আবার চেষ্টা করুন।");
   }
 }
 async function ask(q){
@@ -747,9 +430,6 @@ $("inp").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
       currentAudio.currentTime = 0;
       currentAudio = null;
     }
-    if (window.samimTalkingAvatar) {
-      window.samimTalkingAvatar.stopSpeaking();
-    }
     setState("idle");
   };
 
@@ -772,9 +452,6 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 $("mic").onclick = () => {
   if (!SR){ alert("এই ব্রাউজারে ভয়েস ইনপুট নেই, Chrome ব্যবহার করুন।"); return; }
     if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-    if (window.samimTalkingAvatar) {
-      window.samimTalkingAvatar.stopSpeaking();
-    }
     const r = new SR(); r.lang = "bn-BD";
   r.onstart = () => setState("listen");
   r.onresult = e => ask(e.results[0][0].transcript);
@@ -1157,67 +834,6 @@ $("videoRun").addEventListener("click", async () => {
     if (typeof selectVoice === "function") selectVoice("female");
   });
 })();
-</script>
-
-<script type="module">
-import { TalkingAvatar, AVATARS } from "@interviewflowai/talking-avatar";
-
-const photo = document.getElementById("orb");
-const stage = document.getElementById("avatar3d");
-const photoBtn = document.getElementById("photoMode");
-const threeDBtn = document.getElementById("threeDMode");
-const status = document.getElementById("st");
-
-window.samimAvatarMode = "photo";
-window.samimTalkingAvatar = null;
-
-function showPhoto() {
-  window.samimAvatarMode = "photo";
-  photo.hidden = false;
-  stage.hidden = true;
-  photoBtn.classList.add("active");
-  threeDBtn.classList.remove("active");
-  if (window.samimTalkingAvatar) {
-    window.samimTalkingAvatar.stopSpeaking();
-  }
-  if (typeof setState === "function") setState("idle");
-}
-
-async function show3D() {
-  if (typeof currentAudio !== "undefined" && currentAudio) {
-    currentAudio.pause();
-    currentAudio.currentTime = 0;
-    currentAudio = null;
-  }
-  window.samimAvatarMode = "3d";
-  photo.hidden = true;
-  stage.hidden = false;
-  photoBtn.classList.remove("active");
-  threeDBtn.classList.add("active");
-  status.textContent = "3D Avatar লোড হচ্ছে...";
-
-  try {
-    if (!window.samimTalkingAvatar) {
-      const avatar = new TalkingAvatar({
-        container: stage,
-        avatarUrl: AVATARS.male,
-        onError: error => console.error("Avatar error:", error)
-      });
-      window.samimTalkingAvatar = avatar;
-      await avatar.ready;
-    }
-    status.textContent = "3D Avatar প্রস্তুত";
-  } catch (error) {
-    console.error("3D Avatar load failed:", error);
-    status.textContent = "3D Avatar লোড হয়নি";
-    showPhoto();
-    status.textContent = "3D Avatar লোড হয়নি। Photo মোড চালু আছে।";
-  }
-}
-
-photoBtn.addEventListener("click", showPhoto);
-threeDBtn.addEventListener("click", show3D);
-showPhoto();
 </script>
 </body>
 </html>
