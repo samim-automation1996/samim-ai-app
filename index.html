@@ -846,5 +846,22 @@ $("videoRun").addEventListener("click", async () => {
   });
 })();
 </script>
+<script>
+(function(){
+  var r = document.getElementById("samim3d");
+  var p = document.createElement("div");
+  p.style.cssText = "font-size:12px;color:#fff;text-align:center";
+  p.textContent = "3D লোড হচ্ছে...";
+  r.after(p);
+  r.addEventListener("load", function(){
+    var d = r.getDimensions();
+    p.textContent = "OK " + d.x.toFixed(2) + " x " + d.y.toFixed(2) + " x " + d.z.toFixed(2) + " | " + r.availableAnimations.length;
+    r.updateFraming();
+  });
+  r.addEventListener("error", function(e){
+    p.textContent = "ERROR " + ((e.detail && e.detail.sourceError && e.detail.sourceError.message) || e.detail.type);
+  });
+})();
+</script>
 </body>
 </html>
