@@ -95,11 +95,22 @@ input:focus,textarea:focus,select:focus{border-color:var(--cyan)!important;box-s
 </head>
 <body>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-<model-viewer id="samim3d" src="/model.glb" autoplay animation-name="Idle" camera-controls style="display:block;width:100%;height:260px"></model-viewer>
+
 
 <button id="cfg" aria-label="সেটিংস">⚙️</button>
 <h1>তোমার নিজের বাংলা AI Assistant</h1>
-<div id="orb" class="orb"></div>
+<model-viewer id="samim3d" src="/model.glb" autoplay animation-name="Idle" camera-controls style="display:block;width:100%;height:280px;flex:0 0 auto"></model-viewer>
+<div id="orb" class="orb" style="display:none"></div>
+<script>
+(function(){
+  var o = document.getElementById("orb"), r = document.getElementById("samim3d");
+  new MutationObserver(function(){
+    var c = o.classList;
+    r.animationName = c.contains("speak") ? "Wave" : c.contains("listen") ? "Yes" : c.contains("think") ? "Walking" : "Idle";
+    r.play();
+  }).observe(o, {attributes:true, attributeFilter:["class"]});
+})();
+</script>
 <div id="st">আমি প্রস্তুত</div>
 <div id="log"></div>
 <div class="row"><button class="b" id="mic">🎤 কথা বলুন</button><button class="b" id="stop">🔇 বন্ধ</button></div>
