@@ -491,3 +491,8 @@ def web_home():
 @app.route("/<any('manifest.json','sw.js','icon-192.png','icon-512.png'):name>")
 def web_asset(name):
     return send_from_directory(app.root_path, name)
+
+
+@app.route("/model.glb", methods=["GET"])
+def model_glb():
+    return send_file(app.root_path + "/model.glb", mimetype="model/gltf-binary")
