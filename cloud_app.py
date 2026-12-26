@@ -24,7 +24,7 @@ ALLOWED_ORIGIN = "https://samim-automation1996.github.io"
 
 SPEAKERS = {
     "male": "bimal_bn_suspense",
-    "female": "sanchita_hi_romantic"
+    "female": "roopa_bn_conversational"
 }
 
 @app.after_request
@@ -269,7 +269,7 @@ def tts():
             "temperature": 0.55
         },
         "female": {
-            "pace": 0.80,
+            "pace": 0.95,
             "pitch": 0.00,
             "temperature": 0.55
         }
