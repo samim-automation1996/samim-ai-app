@@ -284,6 +284,12 @@ def tts():
         **voice_style[gender]
     }
 
+    if gender == "male":
+        payload["model"] = "bulbul:v3"
+        payload["speaker"] = "anand"
+        payload["pace"] = 0.90
+        payload.pop("pitch", None)
+
     req = urllib.request.Request(
         "https://api.sarvam.ai/text-to-speech",
         data=json.dumps(payload).encode("utf-8"),
