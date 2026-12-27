@@ -510,3 +510,26 @@ def web_asset(name):
 @app.route("/model.glb", methods=["GET"])
 def model_glb():
     return send_file(app.root_path + "/model.glb", mimetype="model/gltf-binary")
+
+
+@app.route("/song", methods=["GET"])
+def song_page():
+    return send_file(app.root_path + "/song.html")
+
+@app.route("/song/cut", methods=["POST"])
+def song_cut():
+    import io, os, subprocess, tempfile
+    f = request.files.get("song")
+    if not f:
+        return jsonify({"error": "no file"}), 400
+    start = max(0.0, float(request.form.get("start") or 0))
+    length = min(90.0, max(1.0, float(request.form.get("length") or 15)))
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "in"), os.path.join(d, "out.mp3")
+        f.save(src)
+        r = subprocess.run(["ffmpeg", "-y", "-ss", str(start), "-i", src, "-t", str(length), "-vn",
+            "-af", "afade=t=in:d=0.3", "-b:a", "192k", out], capture_output=True, timeout=300)
+        if r.returncode != 0 or not os.path.exists(out):
+            return jsonify({"error": "cut failed"}), 500
+        data = open(out, "rb").read()
+    return send_file(io.BytesIO(data), mimetype="audio/mpeg")

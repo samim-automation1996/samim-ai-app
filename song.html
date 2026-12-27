@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>গান কাটার</title>
+<style>body{background:#0b1030;color:#fff;font-family:sans-serif;padding:16px}
+input,select,button,audio{width:100%;margin:8px 0;padding:12px;font-size:16px;box-sizing:border-box}
+a{color:#65f2ff}</style>
+<a href="/">← ফিরে যান</a><h2>গান কাটার</h2>
+<input type="file" id="f" accept="audio/*,video/*">
+<audio id="p" controls></audio>
+<button id="mark">এখান থেকে শুরু</button>
+শুরু (সেকেন্ড)<input type="number" id="s" value="0" min="0">
+দৈর্ঘ্য<select id="d"><option value="15">১৫ সেকেন্ড</option><option value="30">৩০ সেকেন্ড</option><option value="60">৬০ সেকেন্ড</option></select>
+<button id="c">কাটুন</button><div id="out"></div>
+<script>
+const $=id=>document.getElementById(id);
+$("f").onchange=()=>$("p").src=URL.createObjectURL($("f").files[0]);
+$("mark").onclick=()=>$("s").value=Math.floor($("p").currentTime);
+$("c").onclick=async()=>{
+  if(!$("f").files[0]) return alert("আগে গান বাছুন");
+  const fd=new FormData();
+  fd.append("song",$("f").files[0]); fd.append("start",$("s").value); fd.append("length",$("d").value);
+  $("c").disabled=true; $("c").textContent="কাটছি...";
+  try{
+    const r=await fetch("/song/cut",{method:"POST",body:fd});
+    if(!r.ok) throw new Error(r.status);
+    const u=URL.createObjectURL(await r.blob());
+    const name="clip_"+$("s").value+"s.mp3";
+    $("out").insertAdjacentHTML("afterbegin",`<audio controls src="${u}"></audio><a href="${u}" download="${name}">⬇ ${name} ডাউনলোড</a>`);
+  }catch(e){alert("কাটা গেল না: "+e.message)}
+  $("c").disabled=false; $("c").textContent="কাটুন";
+};
+</script>
