@@ -412,6 +412,25 @@ from flask import send_from_directory
 
 
 # ===== SAMIM AI IMAGE GENERATOR =====
+@app.route("/image/analyze", methods=["POST", "OPTIONS"])
+def analyze_image():
+    if request.method == "OPTIONS":
+        return Response(status=204)
+    d = request.get_json(silent=True) or {}
+    q = "বসকে সহজ বাংলায় উত্তর দাও। " + str(d.get("question") or "ছবিতে কী আছে?")[:2000]
+    parts = [{"inline_data": {"mime_type": "image/jpeg", "data": d.get("image", "")}}, {"text": q}]
+    url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent"
+    head = {"Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY}
+    body = json.dumps({"contents": [{"parts": parts}]}).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, body, head), timeout=90) as res:
+            p = json.load(res)["candidates"][0]["content"]["parts"]
+        return jsonify({"answer": "".join(x.get("text", "") for x in p)})
+    except Exception as e:
+        print("vision error:", e)
+        return jsonify({"error": "বিশ্লেষণ করা যায়নি।"}), 502
+
+
 @app.route("/image/generate", methods=["POST", "OPTIONS"])
 def generate_image():
     if request.method == "OPTIONS":

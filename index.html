@@ -104,6 +104,31 @@ input:focus,textarea:focus,select:focus{border-color:var(--cyan)!important;box-s
 <div class="row" style="margin-top:0"><input id="inp" placeholder="এখানে প্রশ্ন লিখুন..." autocomplete="off"><button class="b" id="send" style="flex:0 0 auto;padding:13px 22px">পাঠান</button></div>
 
 
+<section class="image-panel" id="visionPanel">
+<h2>📷 ছবি বিশ্লেষণ</h2>
+<input id="vf" type="file" accept="image/*">
+<textarea id="vq" placeholder="প্রশ্ন"></textarea>
+<button type="button" onclick="look()">🔍 দেখো</button>
+<div id="vo"></div>
+<script>
+async function look() {
+  vo.textContent = "দেখছি...";
+  try {
+    const im = await createImageBitmap(vf.files[0]);
+    const k = Math.min(1, 1600 / im.width, 1600 / im.height);
+    const c = document.createElement("canvas");
+    c.width = im.width * k; c.height = im.height * k;
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    const img = c.toDataURL("image/jpeg", 0.85).split(",")[1];
+    const r = await fetch("https://samim-ai-app.onrender.com/image/analyze", {method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({image: img, question: vq.value})});
+    const d = await r.json();
+    vo.textContent = d.answer || d.error;
+  } catch (e) { vo.textContent = "হয়নি: " + e.message; }
+}
+</script>
+</section>
 <section class="image-panel" id="voiceStudio">
   <h2>🎙️ SAMIM AI Voice Studio</h2>
 
