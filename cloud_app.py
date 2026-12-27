@@ -533,3 +533,36 @@ def song_cut():
             return jsonify({"error": "cut failed"}), 500
         data = open(out, "rb").read()
     return send_file(io.BytesIO(data), mimetype="audio/mpeg")
+
+
+@app.route("/song/auto", methods=["POST"])
+def song_auto():
+    import array, base64, os, subprocess, tempfile
+    f = request.files.get("song")
+    if not f:
+        return jsonify({"error": "no file"}), 400
+    count = min(5, max(1, int(request.form.get("count") or 3)))
+    length = min(20, max(15, int(request.form.get("length") or 15)))
+    with tempfile.TemporaryDirectory() as d:
+        src = os.path.join(d, "in")
+        f.save(src)
+        raw = subprocess.run(["ffmpeg", "-i", src, "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"],
+            capture_output=True, timeout=300).stdout
+        a = array.array("h")
+        a.frombytes(raw[:len(raw) // 2 * 2])
+        if not a:
+            return jsonify({"error": "bad audio"}), 400
+        sec = [sum(x * x for x in a[i:i + 8000]) for i in range(0, len(a), 8000)]
+        starts = sorted(range(max(1, len(sec) - length + 1)), key=lambda s: -sum(sec[s:s + length]))
+        picks = []
+        for s in starts:
+            if len(picks) < count and all(abs(s - p) >= length for p in picks):
+                picks.append(s)
+        clips = []
+        for s in sorted(picks):
+            out = os.path.join(d, "c%d.mp3" % s)
+            subprocess.run(["ffmpeg", "-y", "-ss", str(s), "-i", src, "-t", str(length), "-vn",
+                "-af", "afade=t=in:d=0.3,afade=t=out:st=%s:d=0.5" % (length - 0.5),
+                "-b:a", "192k", out], capture_output=True, timeout=300, check=True)
+            clips.append({"start": s, "data": base64.b64encode(open(out, "rb").read()).decode()})
+    return jsonify({"clips": clips})

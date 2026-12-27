@@ -30,3 +30,22 @@ $("c").onclick=async()=>{
   $("c").disabled=false; $("c").textContent="কাটুন";
 };
 </script>
+
+<script>
+$("out").insertAdjacentHTML("beforebegin",'<hr><h3>নিজে নিজে কাটুক</h3><select id="n"><option value="3">৩টা রিল</option><option value="4">৪টা রিল</option><option value="5">৫টা রিল</option></select><select id="l"><option value="15">১৫ সেকেন্ড</option><option value="20">২০ সেকেন্ড</option></select><button id="a">অটো কাটুন</button>');
+$("a").onclick=async()=>{
+  if(!$("f").files[0]) return alert("আগে গান বাছুন");
+  const fd=new FormData();
+  fd.append("song",$("f").files[0]); fd.append("count",$("n").value); fd.append("length",$("l").value);
+  $("a").disabled=true; $("a").textContent="কাটছি...";
+  try{
+    const r=await fetch("/song/auto",{method:"POST",body:fd});
+    if(!r.ok) throw new Error(r.status);
+    $("out").innerHTML=(await r.json()).clips.map((c,i)=>{
+      const u="data:audio/mpeg;base64,"+c.data;
+      return `<p>রিল ${i+1} (${c.start} সেকেন্ড থেকে)</p><audio controls src="${u}"></audio><a href="${u}" download="reel_${i+1}.mp3">⬇ ডাউনলোড</a>`;
+    }).join("");
+  }catch(e){alert("কাটা গেল না: "+e.message)}
+  $("a").disabled=false; $("a").textContent="অটো কাটুন";
+};
+</script>
