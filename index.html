@@ -878,5 +878,22 @@ g.globalAlpha=.6;g.strokeStyle="#ff2a1a";g.lineWidth=3;
 g.lineDashOffset=(k%2?t:-t)/30;g.beginPath();g.arc(300,300,R,0,7);g.stroke();});
 requestAnimationFrame(f);};f(0);})();
 </script>
+<script>
+(()=>{const o=document.querySelector(".orb");if(!o)return;
+o.style.cssText+=";position:relative;background:none;box-shadow:none;border:0;animation:none";
+const s=document.createElement("style");document.head.append(s);
+s.textContent=".orb>*:not(#ov),.orb::before,.orb::after{display:none!important}";
+const c=document.createElement("canvas");c.id="ov";c.width=c.height=600;
+c.style.cssText="position:absolute;inset:0;width:100%;height:100%";o.append(c);
+const g=c.getContext("2d");
+const f=t=>{g.clearRect(0,0,600,600);g.fillStyle="#ff5533";
+for(let i=0;i<900;i++){const y=1-i/450,r=Math.sqrt(1-y*y),a=i*2.4+t/1500;
+const R=150+18*Math.sin(t/400+y*6);g.globalAlpha=.6+.4*Math.sin(a)*r;
+g.fillRect(300+Math.cos(a)*r*R,300+y*R,4,4);}
+g.globalAlpha=.6;g.strokeStyle="#ff2a1a";g.lineWidth=3;
+[205,240,275].forEach((R,k)=>{g.setLineDash([40+30*k,18]);
+g.lineDashOffset=(k%2?t:-t)/30;g.beginPath();g.arc(300,300,R,0,7);g.stroke();});
+requestAnimationFrame(f);};f(0);})();
+</script>
 </body>
 </html>
