@@ -94,23 +94,9 @@ input:focus,textarea:focus,select:focus{border-color:var(--cyan)!important;box-s
 </style>
 </head>
 <body>
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-
-
 <button id="cfg" aria-label="সেটিংস">⚙️</button>
 <h1>তোমার নিজের বাংলা AI Assistant</h1>
-<model-viewer id="samim3d" src="/model.glb?v=2" autoplay animation-name="CharacterArmature|Idle_Neutral" camera-controls style="display:block;width:100%;height:280px;flex:0 0 auto"></model-viewer>
-<div id="orb" class="orb" style="display:none"></div>
-<script>
-(function(){
-  var o = document.getElementById("orb"), r = document.getElementById("samim3d");
-  new MutationObserver(function(){
-    var c = o.classList;
-    r.animationName = c.contains("speak") ? "CharacterArmature|Wave" : c.contains("listen") ? "CharacterArmature|Idle" : c.contains("think") ? "CharacterArmature|Walk" : "CharacterArmature|Idle_Neutral";
-    r.play();
-  }).observe(o, {attributes:true, attributeFilter:["class"]});
-})();
-</script>
+<div id="orb" class="orb"></div>
 <div id="st">আমি প্রস্তুত</div>
 <div id="log"></div>
 <div class="row"><button class="b" id="mic">🎤 কথা বলুন</button><button class="b" id="stop">🔇 বন্ধ</button></div>
@@ -843,23 +829,6 @@ $("videoRun").addEventListener("click", async () => {
 
   female.addEventListener("click", () => {
     if (typeof selectVoice === "function") selectVoice("female");
-  });
-})();
-</script>
-<script>
-(function(){
-  var r = document.getElementById("samim3d");
-  var p = document.createElement("div");
-  p.style.cssText = "font-size:12px;color:#fff;text-align:center";
-  p.textContent = "3D লোড হচ্ছে...";
-  r.after(p);
-  r.addEventListener("load", function(){
-    var d = r.getDimensions();
-    p.textContent = "OK " + d.x.toFixed(2) + " x " + d.y.toFixed(2) + " x " + d.z.toFixed(2) + " | " + r.availableAnimations.length;
-    r.updateFraming();
-  });
-  r.addEventListener("error", function(e){
-    p.textContent = "ERROR " + ((e.detail && e.detail.sourceError && e.detail.sourceError.message) || e.detail.type);
   });
 })();
 </script>
