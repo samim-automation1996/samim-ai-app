@@ -566,3 +566,38 @@ def song_auto():
                 "-b:a", "192k", out], capture_output=True, timeout=300, check=True)
             clips.append({"start": s, "data": base64.b64encode(open(out, "rb").read()).decode()})
     return jsonify({"clips": clips})
+
+
+MUSIC_CATS = ("sad", "love", "motivational", "other")
+
+@app.route("/music/list", methods=["GET"])
+def music_list():
+    import os
+    out = {}
+    for c in MUSIC_CATS:
+        p = os.path.join(app.root_path, "music", c)
+        out[c] = sorted(os.listdir(p)) if os.path.isdir(p) else []
+    return jsonify(out)
+
+@app.route("/music/file/<cat>/<name>", methods=["GET"])
+def music_file(cat, name):
+    from flask import send_from_directory
+    if cat not in MUSIC_CATS:
+        return jsonify({"error": "bad"}), 404
+    return send_from_directory(app.root_path + "/music/" + cat, name)
+
+@app.route("/music/mix", methods=["POST"])
+def music_mix():
+    import io, os, subprocess, tempfile
+    v, m = request.files.get("voice"), request.files.get("music")
+    if not v or not m:
+        return jsonify({"error": "no file"}), 400
+    with tempfile.TemporaryDirectory() as d:
+        a, b, out = [os.path.join(d, n) for n in ("v", "m", "out.mp3")]
+        v.save(a)
+        m.save(b)
+        subprocess.run(["ffmpeg", "-y", "-i", a, "-stream_loop", "-1", "-i", b, "-filter_complex",
+            "[1:a]volume=0.15[bg];[0:a][bg]amix=inputs=2:duration=first:normalize=0",
+            "-b:a", "192k", out], capture_output=True, timeout=300, check=True)
+        data = open(out, "rb").read()
+    return send_file(io.BytesIO(data), mimetype="audio/mpeg")

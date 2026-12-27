@@ -49,3 +49,30 @@ $("a").onclick=async()=>{
   $("a").disabled=false; $("a").textContent="অটো কাটুন";
 };
 </script>
+
+<script>
+$("f").insertAdjacentHTML("beforebegin",'<select id="cat"><option value="sad">Sad</option><option value="love">Love</option><option value="motivational">Motivational</option><option value="other">অন্যান্য</option></select><select id="tr"></select>');
+document.body.insertAdjacentHTML("beforeend",'<hr><h3>ভয়েস + মিউজিক</h3><p>ওপরে গান বাছুন, এখানে ভয়েস দিন</p><input type="file" id="v" accept="audio/*"><button id="mx">মেশান</button><div id="mo"></div>');
+let lib={};
+const show=()=>{$("tr").innerHTML='<option value="">-- গান বাছুন --</option>';(lib[$("cat").value]||[]).forEach(n=>$("tr").add(new Option(n,n)))};
+fetch("/music/list").then(r=>r.json()).then(j=>{lib=j;show()});
+$("cat").onchange=show;
+$("tr").onchange=async()=>{
+  const n=$("tr").value; if(!n) return;
+  const b=await (await fetch("/music/file/"+$("cat").value+"/"+encodeURIComponent(n))).blob();
+  const dt=new DataTransfer(); dt.items.add(new File([b],n,{type:b.type}));
+  $("f").files=dt.files; $("f").onchange();
+};
+$("mx").onclick=async()=>{
+  if(!$("f").files[0]||!$("v").files[0]) return alert("গান আর ভয়েস দুটোই দিন");
+  const fd=new FormData(); fd.append("music",$("f").files[0]); fd.append("voice",$("v").files[0]);
+  $("mx").disabled=true;
+  try{
+    const r=await fetch("/music/mix",{method:"POST",body:fd});
+    if(!r.ok) throw new Error(r.status);
+    const u=URL.createObjectURL(await r.blob());
+    $("mo").innerHTML=`<audio controls src="${u}"></audio><a href="${u}" download="voice_music.mp3">⬇ ডাউনলোড</a>`;
+  }catch(e){alert("হলো না: "+e.message)}
+  $("mx").disabled=false;
+};
+</script>
