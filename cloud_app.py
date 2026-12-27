@@ -284,9 +284,15 @@ def tts():
         **voice_style[gender]
     }
 
+    if gender == "female":
+        payload["model"] = "bulbul:v3"
+        payload["speaker"] = "ritu"
+        payload["pace"] = 0.90
+        payload.pop("pitch", None)
+
     if gender == "male":
         payload["model"] = "bulbul:v3"
-        payload["speaker"] = "anand"
+        payload["speaker"] = "sumit"
         payload["pace"] = 0.90
         payload.pop("pitch", None)
 
