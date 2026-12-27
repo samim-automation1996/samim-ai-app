@@ -287,7 +287,9 @@ def tts():
     if gender == "female":
         payload["model"] = "bulbul:v3"
         payload["speaker"] = "ritu"
-        payload["pace"] = 0.90
+        payload["temperature"] = 0.8
+        payload["speech_sample_rate"] = 48000
+        payload["pace"] = 0.85
         payload.pop("pitch", None)
 
     if gender == "male":
