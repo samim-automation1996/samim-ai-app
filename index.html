@@ -1085,3 +1085,67 @@ box.textContent=j.news.map((n,i)=>(i+1)+". "+n).join("\n\n");
 }catch(e){box.textContent="খবর আনা যায়নি";}};
 })();
 </script>
+<style>
+.spage{position:fixed;inset:0;z-index:50;display:none;overflow:auto;
+padding:12px;box-sizing:border-box;background:#0a0d26}
+.spage>button{background:#252d63;color:#fff;border:0;
+border-radius:20px;padding:10px 18px;margin-bottom:10px}
+</style>
+<script>
+function spage(){const p=document.createElement("div");p.className="spage";
+const x=document.createElement("button");x.type="button";x.textContent="← ফিরে যান";
+x.onclick=()=>history.back();p.appendChild(x);document.body.appendChild(p);return p;}
+function sopen(p){p.style.display="block";history.pushState(1,"");}
+window.addEventListener("popstate",()=>
+document.querySelectorAll(".spage").forEach(p=>p.style.display="none"));
+(function(){
+const keys=["AI Voice Studio","Saved Voice Scripts","AI Image Studio",
+"AI Video Editor","AI Facebook Manager","গান, রিল"];
+function card(k){
+ const w=document.createTreeWalker(document.body,4);let n;
+ while(n=w.nextNode()){let e=n.parentElement;
+  if(e.closest("script,style,#tiles")||!n.textContent.includes(k))continue;
+  while(e.parentElement!==document.body){const u=e.parentElement;
+   if(u.querySelector("#inp,#tiles")||keys.some(o=>o!==k&&u.textContent.includes(o)))break;
+   e=u;}
+  return e;}
+}
+const found=keys.map(card),t=document.getElementById("tiles");
+function page(ids){const c=ids.map(i=>found[i]).filter(Boolean);
+ if(!c.length)return null;const p=spage();
+ c.forEach(e=>{p.appendChild(e);if(e.tagName==="DETAILS")e.open=true;});return p;}
+const b=document.createElement("button");b.type="button";
+b.innerHTML="<b>🎙️</b>Voice<br>Studio";t.prepend(b);
+[[0,[0,1]],[1,[2]],[2,[3]],[3,[4]],[5,[5]]].forEach(([i,ids])=>{
+ const p=page(ids);if(p)t.children[i].onclick=()=>sopen(p);});
+})();
+</script>
+<style>
+#tiles{flex-wrap:wrap;row-gap:12px}
+#tiles button{flex:1 0 25%}
+#chatpage{background:linear-gradient(160deg,#1b1045,#3b1d6e 45%,#0b4a6f)}
+#chatpage.spage{overflow:hidden;flex-direction:column}
+</style>
+<script>
+(function(){
+let log;
+try{add("bot","zzprobe");
+const w=document.createTreeWalker(document.body,4);let n;
+while(n=w.nextNode()){if(n.textContent==="zzprobe"&&n.parentElement.tagName!=="SCRIPT"){
+ log=n.parentElement.parentElement;n.parentElement.remove();break;}}
+}catch(e){}
+const bar=document.getElementById("sbar");
+if(!log||!bar)return;
+const p=spage();p.id="chatpage";
+const view=bar.previousElementSibling;
+p.appendChild(log);
+if(view&&view!==log)p.appendChild(view);
+p.appendChild(bar);
+log.style.cssText+=";flex:1;min-height:0;max-height:none;height:auto;width:100%;overflow:auto;background:transparent;border:0";
+const b=document.createElement("button");b.type="button";
+b.innerHTML="<b>💬</b>Chat";
+function open(){if(p.style.display==="flex")return;
+ sopen(p);p.style.display="flex";log.scrollTop=log.scrollHeight;}
+b.onclick=open;document.getElementById("tiles").prepend(b);
+})();
+</script>
