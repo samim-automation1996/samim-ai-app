@@ -1039,3 +1039,34 @@ document.getElementById("send").textContent="↑";
 const v=document.getElementById("vf");
 if(v&&!v.parentElement.querySelector("#inp"))v.parentElement.style.display="none";
 </script>
+<!-- SAMIM-TILES -->
+<style>
+#tiles{display:flex;width:100%;box-sizing:border-box;margin:10px 0;
+padding:10px 4px;border-radius:24px;background:#0a1140;
+border:2px solid #3aa8ff;box-shadow:0 0 16px #6a4dff}
+#tiles button{flex:1;min-width:0;background:none;border:0;
+border-right:1px solid #2a5bd7;color:#fff;font-size:11px;
+font-weight:700;padding:4px 2px}
+#tiles button:last-child{border:0}
+#tiles b{display:block;font-size:28px;margin-bottom:6px}
+</style>
+<script>
+(function(){
+const g=id=>document.getElementById(id);
+function go(id){const e=g(id);if(!e)return;
+const d=e.closest("details");if(d)d.open=true;
+e.scrollIntoView({behavior:"smooth",block:"center"});}
+const t=document.createElement("div");t.id="tiles";
+function add(icon,name,fn){const b=document.createElement("button");
+b.type="button";b.innerHTML="<b>"+icon+"</b>"+name;
+b.onclick=fn;t.appendChild(b);}
+add("🖼️","Image<br>Generate",()=>go("imagePrompt"));
+add("🎬","Video<br>Editor",()=>go("videoFile"));
+add("📣","Facebook<br>Manager",()=>go("fbTopic"));
+add("🎂","Birthday<br>Voice",()=>{const i=g("inp");
+i.value="জন্মদিনের একটা সুন্দর শুভেচ্ছা বলো, নাম: ";i.focus();});
+add("🎵","Song<br>Cutter",()=>location.href=
+"https://samim-ai-app.onrender.com/song");
+g("sbar").after(t);
+})();
+</script>
