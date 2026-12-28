@@ -1149,3 +1149,27 @@ function open(){if(p.style.display==="flex")return;
 b.onclick=open;document.getElementById("tiles").prepend(b);
 })();
 </script>
+<style>h1{font-size:19px!important;padding:44px 8px 0}</style>
+<script>
+(function(){
+const news=document.getElementById("tiles").lastElementChild;
+const box=document.getElementById("tiles").nextElementSibling;
+const np=spage(),load=news.onclick;np.appendChild(box);
+news.onclick=()=>{sopen(np);load();};
+let u=null;try{u=JSON.parse(localStorage.getItem("suser"));}catch(e){}
+function greet(){const t=u.g+", "+u.n+"! কীভাবে সাহায্য করব?";
+ document.getElementById("st").textContent=t;return t;}
+if(u){greet();return;}
+const p=spage();p.style.display="block";p.firstChild.remove();
+p.insertAdjacentHTML("beforeend",'<h2 style="color:#fff">আপনার নাম</h2>'
++'<input id="uname" style="width:100%;padding:14px;border-radius:14px;box-sizing:border-box">'
++'<p style="color:#fff">কোন সম্ভাষণ পছন্দ?</p>');
+["আসসালামু আলাইকুম","নমস্কার","হ্যালো"].forEach(g=>{
+ const b=document.createElement("button");b.type="button";b.textContent=g;
+ b.style.cssText="display:block;width:100%;margin:8px 0;padding:14px;border-radius:14px;border:0;background:#252d63;color:#fff";
+ b.onclick=()=>{const n=document.getElementById("uname").value.trim();if(!n)return;
+  u={n:n,g:g};try{localStorage.setItem("suser",JSON.stringify(u));}catch(e){}
+  p.style.display="none";speak(greet());};
+ p.appendChild(b);});
+})();
+</script>
