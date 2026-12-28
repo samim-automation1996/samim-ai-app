@@ -131,6 +131,13 @@ def chat():
     NEWS_WORDS = ["নিউজ", "খবর", "সংবাদ", "আজকের", "এখন", "সর্বশেষ", "লেটেস্ট", "আবহাওয়া", "দাম", "স্কোর", "ক্রিকেট", "ফলাফল", "news", "latest", "today", "score", "weather", "price"]
     if any(_n(w) in last_q for w in NEWS_WORDS):
         payload["tools"] = [{"google_search": {}}]
+    if any(_n(w) in last_q for w in ["নিউজ","খবর","সংবাদ","news"]):
+        try:
+            h="\n".join(world_news()[0]["news"])
+            payload["system_instruction"]["parts"].append({"text":"আজকের বিশ্বের শিরোনাম, এখান থেকে খবর বলবে:\n"+h})
+            payload.pop("tools",None)
+        except Exception as e:
+            print("news error:",e)
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
