@@ -895,5 +895,82 @@ g.globalAlpha=.6;g.strokeStyle="#ff2a1a";g.lineWidth=3;
 g.lineDashOffset=(k%2?t:-t)/30;g.beginPath();g.arc(300,300,R,0,7);g.stroke();});
 requestAnimationFrame(f);};f(0);})();
 </script>
+
+<!-- SAMIM-BAR -->
+<style>
+#sbar{position:relative;background:#fff;border-radius:28px;
+ padding:10px;margin:10px 0;width:100%;box-sizing:border-box}
+#sbar #inp{width:100%!important;border:0!important;outline:0;
+ background:transparent!important;color:#111!important;
+ padding:8px!important;box-sizing:border-box}
+#srow{display:flex;gap:8px;align-items:center}
+#sbar button{border:0!important;border-radius:30px!important;
+ min-width:44px!important;width:auto!important;height:44px!important;
+ margin:0!important;padding:0 12px!important;
+ background:#f0eeea!important;color:#111!important;font-size:18px}
+#sbar #spill{font-size:14px;margin-right:auto!important}
+#sbar #send{background:#c6613f!important;color:#fff!important}
+#smenu{position:absolute;bottom:100%;left:8px;background:#fff;
+ border-radius:16px;padding:8px;box-shadow:0 4px 20px #0006;
+ display:none;flex-direction:column;gap:6px;z-index:99}
+</style>
+<script>
+(function(){
+ const g=id=>document.getElementById(id);
+ const inp=g("inp"), send=g("send");
+ if(!inp||!send) return;
+ const bar=document.createElement("div");
+ bar.id="sbar";
+ bar.innerHTML='<div id="smenu"></div><div id="srow">'
+  +'<button type="button" id="splus">+</button>'
+  +'<button type="button" id="spill">SAMIM · কণ্ঠ</button>'
+  +'<button type="button" id="swave">〰</button>'
+  +'<button type="button" id="sdict">🎙</button></div>';
+ const old=inp.parentElement;
+ old.before(bar);
+ bar.insertBefore(inp, g("srow"));
+ g("srow").appendChild(send);
+ if(!old.children.length) old.style.display="none";
+ const menu=g("smenu");
+ function show(items){
+  if(menu.style.display==="flex"){menu.style.display="none";return;}
+  menu.innerHTML="";
+  items.forEach(([name,fn])=>{
+   const b=document.createElement("button");
+   b.type="button"; b.textContent=name;
+   b.onclick=()=>{menu.style.display="none"; fn();};
+   menu.appendChild(b);
+  });
+  menu.style.display="flex";
+ }
+ function go(id){
+  const e=g(id); if(!e) return;
+  const d=e.closest("details"); if(d) d.open=true;
+  e.scrollIntoView({behavior:"smooth",block:"center"});
+ }
+ g("splus").onclick=()=>show([
+  ["🖼 ছবি তৈরি",()=>go("imagePrompt")],
+  ["🎬 ভিডিও এডিট",()=>go("videoFile")],
+  ["📝 ক্যাপশন",()=>go("fbTopic")],
+  ["🎵 গান কাটা",()=>location.href=
+   (typeof API_BASE!=="undefined"?API_BASE:"")+"/song"]
+ ]);
+ g("spill").onclick=()=>show([
+  ["♂ ছেলে কণ্ঠ",()=>{g("maleBtn").click();
+   g("spill").textContent="SAMIM · Male";}],
+  ["♀ মেয়ে কণ্ঠ",()=>{g("femaleBtn").click();
+   g("spill").textContent="SAMIM · Female";}]
+ ]);
+ g("swave").onclick=()=>g("mic").click();
+ g("sdict").onclick=()=>{
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){inp.placeholder="এই ব্রাউজারে ভয়েস টাইপ নেই";return;}
+  g("stop").click();
+  const r=new R(); r.lang="bn-IN";
+  r.onresult=e=>{inp.value=e.results[0][0].transcript;};
+  r.start();
+ };
+})();
+</script>
 </body>
 </html>
