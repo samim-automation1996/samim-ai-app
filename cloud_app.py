@@ -67,7 +67,7 @@ def chat():
 
     contents = []
 
-    for item in history[-10:]:
+    for item in history[-6:]:
         if not isinstance(item, dict):
             continue
 
@@ -287,8 +287,8 @@ def tts():
     if gender == "female":
         payload["model"] = "bulbul:v3"
         payload["speaker"] = "ritu"
-        payload["temperature"] = 0.8
-        payload["speech_sample_rate"] = 48000
+        payload["temperature"] = 0.5
+        payload["speech_sample_rate"] = 24000
         payload["pace"] = 0.85
         payload.pop("pitch", None)
 
