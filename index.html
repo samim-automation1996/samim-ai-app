@@ -1070,3 +1070,18 @@ add("🎵","Song<br>Cutter",()=>location.href=
 g("sbar").after(t);
 })();
 </script>
+<script>
+(function(){
+const b=document.createElement("button");
+b.type="button";b.innerHTML="<b>📰</b>World<br>News";
+const box=document.createElement("div");
+box.style.cssText="width:100%;white-space:pre-wrap";
+const t=document.getElementById("tiles");
+t.appendChild(b);t.after(box);
+b.onclick=async()=>{box.textContent="খবর আনছি...";
+try{const r=await fetch("https://samim-ai-app.onrender.com/news");
+const j=await r.json();
+box.textContent=j.news.map((n,i)=>(i+1)+". "+n).join("\n\n");
+}catch(e){box.textContent="খবর আনা যায়নি";}};
+})();
+</script>

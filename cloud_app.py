@@ -620,3 +620,12 @@ def music_mix():
             "-b:a", "192k", out], capture_output=True, timeout=300, check=True)
         data = open(out, "rb").read()
     return send_file(io.BytesIO(data), mimetype="audio/mpeg")
+
+@app.route("/news")
+def world_news():
+    import urllib.request, xml.etree.ElementTree as ET
+    u="https://news.google.com/rss/headlines/section/topic/WORLD?hl=bn&gl=IN&ceid=IN:bn"
+    x=ET.fromstring(urllib.request.urlopen(u,timeout=20).read())
+    a=[i.findtext("title") for i in x.iter("item")][:10]
+    return {"news":a}, 200, {"Access-Control-Allow-Origin":"*"}
+
