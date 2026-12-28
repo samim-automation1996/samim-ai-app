@@ -972,5 +972,58 @@ requestAnimationFrame(f);};f(0);})();
  };
 })();
 </script>
+<!-- SAMIM-GALLERY -->
+<script>
+(function(){
+const g=id=>document.getElementById(id);
+const plus=g("splus"),inp=g("inp"),bar=g("sbar");
+if(!plus||!bar)return;
+const more=document.createElement("button");
+more.type="button";more.textContent="⋯";
+more.onclick=plus.onclick;plus.after(more);
+const file=document.createElement("input");
+file.type="file";file.accept="image/*";file.hidden=true;
+const view=document.createElement("div");
+const pic=document.createElement("img");
+pic.style.cssText="height:70px;display:none";
+bar.before(view);bar.prepend(pic);bar.append(file);
+let data="";
+plus.onclick=()=>file.click();
+file.onchange=()=>{
+ const f=file.files[0];if(!f)return;
+ const img=new Image();
+ img.onload=()=>{
+  const k=Math.min(1,1280/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");
+  c.width=img.width*k;c.height=img.height*k;
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  pic.src=c.toDataURL("image/jpeg",0.85);
+  data=pic.src.split(",")[1];pic.style.display="block";
+ };
+ img.src=URL.createObjectURL(f);file.value="";
+};
+async function ask(){
+ const body=JSON.stringify({image:data,question:inp.value});
+ data="";inp.value="";pic.style.display="none";
+ view.textContent="ছবি দেখছি...";
+ try{
+  const r=await fetch("https://samim-ai-app.onrender.com/image/analyze",
+   {method:"POST",headers:{"Content-Type":"application/json"},body});
+  const j=await r.json();
+  view.textContent=j.answer||j.error;
+  if(j.answer&&typeof speak==="function")speak(j.answer);
+ }catch(e){view.textContent="সার্ভারে সংযোগ হয়নি";}
+}
+function hit(e){
+ if(!data)return;
+ if((e.type==="click"&&e.target.closest("#send"))||
+    (e.key==="Enter"&&e.target===inp)){
+  e.preventDefault();e.stopImmediatePropagation();ask();
+ }
+}
+window.addEventListener("click",hit,true);
+window.addEventListener("keydown",hit,true);
+})();
+</script>
 </body>
 </html>
