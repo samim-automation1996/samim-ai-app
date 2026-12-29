@@ -10,6 +10,7 @@ import tempfile
 import uuid
 import shutil
 from pathlib import Path
+from ai_knowledge.brain import search as brain_search
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 201 * 1024 * 1024
@@ -119,6 +120,17 @@ def chat():
 
         if isinstance(knowledge, str) and knowledge:
             system_text += "\n\nAI সম্পর্কিত জ্ঞান:\n" + knowledge[:20000]
+
+        last_question = " ".join(
+            p.get("text", "") for p in contents[-1]["parts"]
+        )
+        brain_context = brain_search(last_question)
+
+        if brain_context:
+            system_text += (
+                "\n\nপ্রাসঙ্গিক Brain Knowledge:"
+                "\n" + brain_context
+            )
 
     payload = {
         "system_instruction": {"parts": [{"text": system_text}]},
