@@ -325,30 +325,64 @@ function setState(s){
   $("st").textContent = { idle: "আমি প্রস্তুত", listen: "আমি শুনছি", think: "ভাবছি...", speak: "বলছি..." }[s];
 }
 const clean = t => t.replace(/[*#`_>]+/g, " ").replace(/\s+/g, " ").trim();
+let speakLast = {t: "", at: 0};
+const forSpeech = t => clean(t)
+  .replace(/[*#`_>]+/g, " ")
+  .replace(/[০-৯0-9]+\s*[.)]\s*/g, ". ")
+  .replace(/(^|\s)[-–•]\s*/gm, "$1, ")
+  .replace(/[()\[\]{}"“”]/g, " ")
+  .replace(/\s+/g, " ").trim();
+function speakChunks(text){
+  const sents = (text.match(/[^।.!?]+[।.!?]*/g) || [text]).map(x => x.trim()).filter(Boolean);
+  const out = []; let cur = "";
+  sents.forEach(s => {
+    while (s.length > 260) {
+      const k = s.lastIndexOf(" ", 240) > 0 ? s.lastIndexOf(" ", 240) : 240;
+      out.push(s.slice(0, k)); s = s.slice(k).trim();
+    }
+    if (cur && (cur + " " + s).length > 260) { out.push(cur); cur = s; }
+    else cur = cur ? cur + " " + s : s;
+  });
+  if (cur) out.push(cur);
+  return out;
+}
 async function speak(t){
-  try {
-    if (currentAudio) currentAudio.pause();
-    const r = await fetch(API_BASE + "/tts", {
-      method: "POST",
-      headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({text:clean(t).slice(0,350), gender:voiceGender})
-    });
-    if (!r.ok) throw new Error("Voice service unavailable");
-    const url = URL.createObjectURL(await r.blob());
-    const audio = new Audio(url);
-    currentAudio = audio;
-    audio.onplay = () => setState("speak");
-    audio.onended = audio.onerror = () => {
-      URL.revokeObjectURL(url);
-      if (currentAudio === audio) currentAudio = null;
-      setState("idle");
-    };
-    await audio.play();
-  } catch(e) {
-    currentAudio = null;
-    setState("idle");
-    add("ai", "বস, ভয়েস চালু করা যায়নি। পরে আবার চেষ্টা করুন।");
+  const text = forSpeech(t);
+  if (!text) return;
+  const now = Date.now();
+  if (speakLast.t === text && now - speakLast.at < 4000) return;
+  speakLast = {t: text, at: now};
+  if (currentAudio) currentAudio.pause();
+  const run = {pause(){}, currentTime: 0};
+  currentAudio = run;
+  let cur = run;
+  for (const part of speakChunks(text)) {
+    if (currentAudio !== cur) return;
+    try {
+      const r = await fetch(API_BASE + "/tts", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({text: part, gender: voiceGender})
+      });
+      if (!r.ok) throw new Error("tts");
+      if (currentAudio !== cur) return;
+      const url = URL.createObjectURL(await r.blob());
+      const audio = new Audio(url);
+      currentAudio = audio; cur = audio;
+      await new Promise((res) => {
+        audio.onplay = () => setState("speak");
+        audio.onended = audio.onerror = () => { URL.revokeObjectURL(url); res(); };
+        audio.play().catch(() => res());
+      });
+    } catch (e) {
+      if (currentAudio === cur) {
+        currentAudio = null; setState("idle");
+        add("ai", "বস, ভয়েস চালু করা যায়নি। পরে আবার চেষ্টা করুন।");
+      }
+      return;
+    }
   }
+  if (currentAudio === cur) { currentAudio = null; setState("idle"); }
 }
 async function ask(q){
   q = q.trim(); if (!q) return;
