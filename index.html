@@ -1097,8 +1097,17 @@ b.onclick=fn;t.appendChild(b);}
 add("🖼️","Image<br>Generate",()=>go("imagePrompt"));
 add("🎬","Video<br>Editor",()=>go("videoFile"));
 add("📣","Facebook<br>Manager",()=>go("fbTopic"));
-add("🎂","Birthday<br>Voice",()=>{const i=g("inp");
-i.value="জন্মদিনের একটা সুন্দর শুভেচ্ছা বলো, নাম: ";i.focus();});
+add("🎂","Birthday<br>Voice",async()=>{
+const n=prompt("কার জন্মদিন? নাম লিখুন");if(!n)return;
+let a=document.getElementById("bday");
+if(!a){a=document.createElement("audio");a.id="bday";a.controls=true;
+a.style.width="100%";t.after(a);}
+try{const r=await fetch("https://samim-ai-app.onrender.com/birthday-voice",
+{method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({text:"শুভ জন্মদিন, "+n+"! তোমার জীবন সুখ আর আনন্দে ভরে উঠুক।"})});
+if(!r.ok)throw new Error(r.status);
+a.src=URL.createObjectURL(await r.blob());a.play().catch(()=>{});
+}catch(e){alert("ভয়েস হয়নি: "+e.message);}});
 add("🎵","Song<br>Cutter",()=>location.href=
 "https://samim-ai-app.onrender.com/song");
 g("sbar").after(t);
