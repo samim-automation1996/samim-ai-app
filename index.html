@@ -1107,7 +1107,9 @@ try{const r=await fetch("https://samim-ai-app.onrender.com/birthday-voice",
 body:JSON.stringify({text:"শুভ জন্মদিন, "+n+"! তোমার জীবন সুখ আর আনন্দে ভরে উঠুক।"})});
 if(!r.ok)throw new Error(r.status);
 a.src=URL.createObjectURL(await r.blob());a.play().catch(()=>{});
-}catch(e){alert("ভয়েস হয়নি: "+e.message);}});
+}catch(e){
+const u=new SpeechSynthesisUtterance("শুভ জন্মদিন, "+n+"! তোমার জীবন সুখ আর আনন্দে ভরে উঠুক।");
+u.lang="bn-IN";speechSynthesis.cancel();speechSynthesis.speak(u);}});
 add("🎵","Song<br>Cutter",()=>location.href=
 "https://samim-ai-app.onrender.com/song");
 g("sbar").after(t);
