@@ -1281,7 +1281,7 @@ m.style.cssText="margin-left:8px;box-shadow:0 0 12px #22e6ff";m.onclick=meeting;
 room=document.createElement("div");
 room.style.cssText="position:relative;height:560px;overflow:hidden;border:1px solid #22e6ff;border-radius:22px;background:linear-gradient(#22e6ff22 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,#ff4fd822 1px,transparent 1px) 0 0/34px 100%,radial-gradient(circle at 50% 50%,#1b2260,#070a1f 70%)";
 page.appendChild(room);
-const ring=el("",50,235,"width:110px;height:110px;border-radius:50%;border:3px dashed #22e6ff;box-shadow:0 0 30px #22e6ff,inset 0 0 30px #9d7bff");
+const ring=el("",50,235,"transform:none;margin-left:-58px;width:110px;height:110px;border-radius:50%;border:3px dashed #22e6ff;box-shadow:0 0 30px #22e6ff,inset 0 0 30px #9d7bff");
 if(ring.animate)ring.animate([{rotate:"0deg"},{rotate:"360deg"}],{duration:12000,iterations:Infinity});
 A.forEach((a,i)=>{const p=desk[i];
 pods[i]=el("",p[0],p[1]+22,"width:88px;height:16px;border-radius:50%;background:"+a[2]+"33;border:2px solid "+a[2]);
