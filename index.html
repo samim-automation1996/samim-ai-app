@@ -1260,17 +1260,22 @@ pods[i].style.boxShadow="0 0 "+(b?28:10)+"px "+(b?c:a[2]);
 if(b&&!meet)go(bots[i],home(i));});}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function say(text,c){bub.textContent=text;bub.style.display="block";
-bub.style.borderColor=c;bub.style.boxShadow="0 0 18px "+c;}
+bub.style.borderColor=c;bub.style.boxShadow="0 0 18px "+c;
+return new Promise(res=>{if(page.style.display==="none")return res();
+if(!window.speechSynthesis)return setTimeout(res,2600);
+const u=new SpeechSynthesisUtterance(text);u.lang="bn-IN";u.pitch=c==="#ffd83d"?0.8:1.4;
+let done=false;const end=ms=>{if(!done){done=true;setTimeout(res,ms);}};
+u.onend=()=>end(500);u.onerror=()=>end(2600);setTimeout(()=>end(0),10000);
+speechSynthesis.speak(u);});}
+window.addEventListener("popstate",()=>window.speechSynthesis&&speechSynthesis.cancel());
 async function meeting(){if(meet)return;meet=true;D.met=true;save();
 go(boss,[50,130]);bots.forEach((m,i)=>go(m,seat[i]));
-await wait(1600);say("ম্যানেজার: সবাই রিপোর্ট দাও।","#ffd83d");await wait(2300);
+await wait(1600);await say("ম্যানেজার: সবাই রিপোর্ট দাও।","#ffd83d");
 let n=0,bad=0;
 for(let i=0;i<6;i++){const d=get(A[i][0]);n+=d.n;bad+=d.bad;
 bots[i].style.scale="1.35";
-say(A[i][1]+" রোবট: ডাক "+d.n+", সমস্যা "+d.bad+"।",A[i][2]);
-await wait(2600);bots[i].style.scale="1";}
-say("ম্যানেজার: বস, মোট ডাক "+n+", সমস্যা "+bad+"। মিটিং শেষ।","#ffd83d");
-await wait(3500);bub.style.display="none";meet=false;
+await say(A[i][1]+" রোবট: ডাক "+d.n+", সমস্যা "+d.bad+"।",A[i][2]);bots[i].style.scale="1";}
+await say("ম্যানেজার: বস, মোট ডাক "+n+", সমস্যা "+bad+"। মিটিং শেষ।","#ffd83d");bub.style.display="none";meet=false;
 go(boss,[50,8]);bots.forEach((m,i)=>go(m,home(i)));}
 function openWork(i){history.back();setTimeout(()=>{
 const x=[...t.querySelectorAll("button")].find(q=>A[i][3].test(q.textContent));
