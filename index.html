@@ -346,6 +346,11 @@ function speakChunks(text){
   if (cur) out.push(cur);
   return out;
 }
+function phoneSay(t){return new Promise(res=>{
+if(!window.speechSynthesis)return res(false);
+const u=new SpeechSynthesisUtterance(t);u.lang="bn-IN";
+u.onstart=()=>setState("speak");u.onend=()=>res(true);u.onerror=()=>res(false);
+speechSynthesis.cancel();speechSynthesis.speak(u);});}
 async function speak(t){
   const text = forSpeech(t);
   if (!text) return;
@@ -353,7 +358,7 @@ async function speak(t){
   if (speakLast.t === text && now - speakLast.at < 4000) return;
   speakLast = {t: text, at: now};
   if (currentAudio) currentAudio.pause();
-  const run = {pause(){}, currentTime: 0};
+  const run = {pause(){speechSynthesis.cancel();}, currentTime: 0};
   currentAudio = run;
   let cur = run;
   for (const part of speakChunks(text)) {
@@ -375,6 +380,8 @@ async function speak(t){
         audio.play().catch(() => res());
       });
     } catch (e) {
+      if (currentAudio !== cur) return;
+      if (await phoneSay(part) && currentAudio === cur) continue;
       if (currentAudio === cur) {
         currentAudio = null; setState("idle");
         add("ai", "বস, ভয়েস চালু করা যায়নি। পরে আবার চেষ্টা করুন।");
@@ -828,6 +835,12 @@ $("videoRun").addEventListener("click", async () => {
       status.textContent = "ভয়েস তৈরি হয়েছে! এখন শুনুন অথবা ডাউনলোড করুন।";
     } catch (error) {
       console.error("Voice Studio:", error);
+      if (window.speechSynthesis) {
+        const u = new SpeechSynthesisUtterance(clean(text).slice(0, 600));
+        u.lang = "bn-IN"; speechSynthesis.cancel(); speechSynthesis.speak(u);
+        status.textContent = "ফোনের ফ্রি ভয়েস বাজছে (ডাউনলোড হবে না)।";
+        return;
+      }
       status.textContent = "ভয়েস তৈরি হয়নি। ইন্টারনেট বা সার্ভার পরীক্ষা করুন।";
     } finally {
       generateBtn.disabled = false;
