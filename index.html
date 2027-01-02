@@ -1263,7 +1263,7 @@ function say(text,c){bub.textContent=text;bub.style.display="block";
 bub.style.borderColor=c;bub.style.boxShadow="0 0 18px "+c;
 return new Promise(res=>{if(page.style.display==="none")return res();
 if(!window.speechSynthesis)return setTimeout(res,2600);
-const u=new SpeechSynthesisUtterance(text);u.lang="bn-IN";u.pitch=c==="#ffd83d"?0.8:1.4;
+const u=new SpeechSynthesisUtterance(text);u.lang="bn-IN";u.pitch=c==="#ffd83d"?0.9:1.05;u.rate=0.92;
 let done=false;const end=ms=>{if(!done){done=true;setTimeout(res,ms);}};
 u.onend=()=>end(500);u.onerror=()=>end(2600);setTimeout(()=>end(0),10000);
 speechSynthesis.speak(u);});}
