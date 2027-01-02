@@ -1259,7 +1259,20 @@ tags[i].innerHTML=a[1]+' <b style="color:'+c+'">●</b><br>'+(b?"কাজ ক�
 pods[i].style.boxShadow="0 0 "+(b?28:10)+"px "+(b?c:a[2]);
 if(b&&!meet)go(bots[i],home(i));});}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function say(text,c){bub.textContent=text;bub.style.display="block";
+let turn=0;const voice=new Audio();
+window.addEventListener("popstate",()=>voice.pause());
+function say(text,c){if(page.style.display==="none")return Promise.resolve();
+bub.textContent=text;bub.style.display="block";bub.style.borderColor=c;
+const v=c==="#ffd83d"||turn++%2?"m":"f";
+return new Promise(res=>{let done=false,tm;
+const end=()=>{if(!done){done=true;clearTimeout(tm);setTimeout(res,400);}};
+const fail=()=>{if(!done){done=true;clearTimeout(tm);voice.pause();phone(text,c).then(res);}};
+tm=setTimeout(fail,12000);
+voice.onplaying=()=>{clearTimeout(tm);tm=setTimeout(end,15000);};
+voice.onended=end;voice.onerror=fail;
+voice.src="https://samim-ai-app.onrender.com/say?v="+v+"&t="+encodeURIComponent(text);
+voice.play().catch(fail);});}
+function phone(text,c){bub.textContent=text;bub.style.display="block";
 bub.style.borderColor=c;bub.style.boxShadow="0 0 18px "+c;
 return new Promise(res=>{if(page.style.display==="none")return res();
 if(!window.speechSynthesis)return setTimeout(res,2600);

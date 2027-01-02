@@ -648,3 +648,20 @@ def world_news():
     a=[i.findtext("title") for i in x.iter("item")][:10]
     return {"news":a}, 200, {"Access-Control-Allow-Origin":"*"}
 
+
+@app.route("/say")
+def say_voice():
+    import asyncio, edge_tts
+    t = request.args.get("t", "")[:300]
+    v = "bn-BD-PradeepNeural" if request.args.get("v") == "m" else "bn-BD-NabanitaNeural"
+    async def make():
+        b = b""
+        async for c in edge_tts.Communicate(t, v).stream():
+            if c["type"] == "audio":
+                b += c["data"]
+        return b
+    try:
+        return Response(asyncio.run(make()), mimetype="audio/mpeg")
+    except Exception as e:
+        print("Say error:", e)
+        return jsonify({"error": "say failed"}), 502
