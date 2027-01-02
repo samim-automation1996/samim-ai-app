@@ -1325,6 +1325,38 @@ for(const i of list){const d=get(A[i][0]);bots[i].style.scale="1.35";
 await say(line(i),A[i][2]);
 bots[i].style.scale="1";}
 bub.style.display="none";meet=false;}
+async function make(i,body){
+const E=id=>document.getElementById(id),img=i===1;
+const inp=E(img?"imagePrompt":"fbTopic");
+const run=E(img?"imageRun":"fbGenerate");
+const res=E(img?"imagePreview":"fbPreview");
+const st=E(img?"imageStatus":"fbStatus");
+let out=E("officeOut");
+if(!out){out=document.createElement("div");out.id="officeOut";
+out.style.cssText="margin-top:10px;padding:12px;border:1px solid #22e6ff;border-radius:16px;white-space:pre-wrap";
+page.appendChild(out);}
+const d=get(A[i][0]);d.n++;save();
+res.hidden=true;
+if(img)res.removeAttribute("src");else res.textContent="";
+await say("জি বস, কাজ ধরলাম।",A[i][2]);
+out.textContent="তৈরি হচ্ছে...";
+inp.value=body;run.click();
+let ok=false;
+for(let k=0;k<90&&!ok;k++){await wait(1000);
+ok=!res.hidden&&!!(img?res.getAttribute("src"):res.textContent.trim());
+if(!ok&&st.textContent)out.textContent=st.textContent;}
+d.err=!ok;if(!ok)d.bad++;save();
+if(ok){out.textContent="";
+if(img){const p=new Image();p.src=res.src;p.style.width="100%";
+const l=document.createElement("a");l.href=res.src;
+l.download="samim-ai-image.png";l.textContent="⬇️ ডাউনলোড";
+l.style.color="#22e6ff";out.append(p,l);}
+else{const t1=res.textContent;
+const c=document.createElement("button");c.type="button";
+c.textContent="📋 Copy";
+c.onclick=()=>navigator.clipboard.writeText(t1);
+out.append(t1+"\n",c);}}
+await say(ok?"বস, রেডি হয়ে গেছে।":"বস, কাজটা হয়নি।",A[i][2]);}
 async function work(q){if(meet)return;q=N(q.trim());if(!q)return;
 const c=q.indexOf(":"),head=c>0?q.slice(0,c):q,body=c>0?q.slice(c+1).trim():q;
 const i=KEY.findIndex(k=>new RegExp(N(k),"i").test(head));
@@ -1333,6 +1365,7 @@ if(i<0){await say("বস, কার কাজ বুঝিনি। শুর�
 else if(i===0||i===4){const d=get(A[i][0]);d.n++;d.err=false;save();
 const text=i===4?"শুভ জন্মদিন, "+body+"! তোমার জীবন সুখ আর আনন্দে ভরে উঠুক।":body;
 bots[i].style.scale="1.35";await say(text.slice(0,300),A[i][2]);bots[i].style.scale="1";}
+else if(i===1||i===3){await make(i,body);}
 else{await say("জি বস, "+A[i][1]+" টুল খুলছি।",A[i][2]);openWork(i);
 const id={1:"imagePrompt",3:"fbTopic"}[i];
 if(id)setTimeout(()=>{const x=document.getElementById(id);if(x){x.value=body;x.dispatchEvent(new Event("input",{bubbles:true}));}},900);}
