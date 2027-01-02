@@ -1389,12 +1389,45 @@ c.style.display="block";c.onclick=()=>navigator.clipboard.writeText(post);out.ap
 await say("বস, যাচাই করে পোস্ট রেডি করেছি। "+(j.note||""),"#ffd83d");}
 else{meet=false;await work(A[i][1]+": "+(j.body||q));return;}}
 bub.style.display="none";meet=false;}
+let picked=null;
+function box(){let o=document.getElementById("officeOut");
+if(!o){o=document.createElement("div");o.id="officeOut";
+o.style.cssText="margin-top:10px;padding:12px;border:1px solid #22e6ff;border-radius:16px;white-space:pre-wrap";
+page.appendChild(o);}return o;}
+async function photo(f,q){if(meet)return;meet=true;const o=box();
+await say("ছবি রোবট ফটোটা দেখছে।","#ff4fd8");o.textContent="দেখছি...";
+const d=get("image");d.n++;
+try{const m=await createImageBitmap(f),k=Math.min(1,1280/Math.max(m.width,m.height));
+const c=document.createElement("canvas");c.width=m.width*k;c.height=m.height*k;
+c.getContext("2d").drawImage(m,0,0,c.width,c.height);
+const r=await fetch("https://samim-ai-app.onrender.com/image/analyze",{method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({image:c.toDataURL("image/jpeg",0.85).split(",")[1],question:q||"ছবিতে কী আছে?"})});
+const j=await r.json();if(!j.answer)throw 0;
+d.err=false;o.textContent=j.answer;
+const b=document.createElement("button");b.type="button";b.textContent="📋 Copy";
+b.style.display="block";b.onclick=()=>navigator.clipboard.writeText(j.answer);o.appendChild(b);
+save();await say("বস, রেডি হয়ে গেছে।","#ff4fd8");}
+catch(e){d.err=true;d.bad++;save();o.textContent="ফটোর কাজটা হয়নি।";
+await say("বস, কাজটা হয়নি।","#ff4fd8");}
+bub.style.display="none";meet=false;}
+function video(f){const t2=new DataTransfer();t2.items.add(f);openWork(2);
+setTimeout(()=>{const x=document.getElementById("videoFile");
+x.files=t2.files;x.dispatchEvent(new Event("change",{bubbles:true}));},900);}
+function send(q){const f=picked;if(!f)return order(q);picked=null;
+document.getElementById("clip").firstChild.textContent="📎";
+if(f.type.startsWith("image/"))photo(f,q);else video(f);}
+function clip(){const p=document.createElement("label");p.id="clip";p.textContent="📎";
+p.style.cssText="padding:10px 14px;border:1px solid #22e6ff;border-radius:20px";
+const i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.hidden=true;
+i.onchange=()=>{picked=i.files[0];p.firstChild.textContent="✅";};
+p.appendChild(i);return p;}
 function addTask(){const w=document.createElement("div");w.style.cssText="display:flex;gap:8px;margin-bottom:10px";
 const x=document.createElement("input");x.placeholder="বস, কী কাজ করতে হবে লিখুন";
 x.style.cssText="flex:1;min-width:0;padding:12px;border-radius:20px;border:1px solid #22e6ff;background:#0b1030;color:#fff";
 const b=document.createElement("button");b.type="button";b.textContent="কাজ দিন";
 b.style.cssText="padding:10px 16px;border:0;border-radius:20px;background:#22e6ff;color:#000";
-b.onclick=()=>{order(x.value);x.value="";};w.append(x,b);page.insertBefore(w,room);}
+b.onclick=()=>{send(x.value);x.value="";};w.append(x,b);w.prepend(clip());page.insertBefore(w,room);}
 function addMic(){const m=document.createElement("button");m.type="button";m.textContent="🎤 কথা বলুন";m.style.marginLeft="8px";
 m.onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;
 bub.style.display="block";if(!R){bub.textContent="এই ব্রাউজারে মাইক চলে না।";return;}
