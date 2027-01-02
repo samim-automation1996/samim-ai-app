@@ -1233,44 +1233,84 @@ p.insertAdjacentHTML("beforeend",'<h2 style="color:#fff">আপনার না�
 <script>fetch("https://samim-ai-app.onrender.com/health").catch(()=>{});</script>
 <script id="office">
 (function(){
-const A=[["voice","🎙️","ভয়েস",/Studio/,/tts/],
-["image","🖼️","ছবি",/Image/,/image/],
-["video","🎬","ভিডিও",/Video/,/video/],
-["fb","📣","ফেসবুক",/Facebook/,/fb|facebook/],
-["bday","🎂","জন্মদিন",/Birthday/,/birthday/],
-["song","🎵","গান",/Song/,/song/]];
+const A=[["voice","👨‍🎤","ভয়েস",/Studio/,/tts/],
+["image","👩‍🎨","ছবি",/Image/,/image/],
+["video","🧑‍💻","ভিডিও",/Video/,/video/],
+["fb","👩‍💼","ফেসবুক",/Facebook/,/fb|facebook/],
+["bday","🥳","জন্মদিন",/Birthday/,/birthday/],
+["song","🧑‍🎤","গান",/Song/,/song/]];
+const desk=[[17,150],[83,150],[17,290],[83,290],[17,430],[83,430]];
+const seat=[[37,220],[63,220],[37,300],[63,300],[37,380],[63,380]];
 let D={};try{D=JSON.parse(localStorage.getItem("office"))||{};}catch(e){}
 const week=Math.floor((Date.now()/86400000+3)/7);
 if(D.week!==week)D={week:week};
-const busy={};let page,box;
+const busy={},men=[],tags=[];let page,room,boss,bub,meet=false;
+const t=document.getElementById("tiles");
 function get(k){return D[k]||(D[k]={n:0,bad:0,err:false});}
 function save(){try{localStorage.setItem("office",JSON.stringify(D));}catch(e){}draw();}
-function draw(){if(!box)return;
-let total=0,bad=0,h="";
-A.forEach(a=>{const d=get(a[0]);total+=d.n;bad+=d.bad;
-const st=busy[a[0]]?"⏳ কাজ করছে":d.err?"⚠️ সমস্যা":"✅ ফ্রি";
-h+='<div style="background:#171d45;border-radius:16px;padding:12px;text-align:center"><div style="font-size:34px">'+a[1]+'</div><b>'+a[2]+' কর্মী</b><div>'+st+'</div><small>এই সপ্তাহে ডাক: '+d.n+'</small></div>';});
-box.innerHTML='<div style="background:#252d63;border-radius:16px;padding:12px;margin-bottom:10px">👨‍💼 <b>ম্যানেজার:</b> বস, এই সপ্তাহে মোট ডাক '+total+' বার, সমস্যা '+bad+' বার।</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+h+'</div>';}
+function el(h,x,y,css){const d=document.createElement("div");d.innerHTML=h;
+d.style.cssText="position:absolute;transform:translateX(-50%);text-align:center;transition:left 1.2s,top 1.2s;left:"+x+"%;top:"+y+"px;"+(css||"");
+room.appendChild(d);return d;}
+function go(d,p){d.style.left=p[0]+"%";d.style.top=p[1]+"px";}
+function draw(){if(!room)return;
+A.forEach((a,i)=>{const d=get(a[0]);
+tags[i].innerHTML=a[2]+"<br>"+(busy[a[0]]?"⏳ কাজ করছে":d.err?"⚠️ সমস্যা":"✅ ফ্রি")+" · "+d.n;
+if(busy[a[0]]&&!meet)go(men[i],[desk[i][0],desk[i][1]-22]);});}
+function say(p,text){bub.textContent=text;bub.style.display="block";
+bub.style.left="50%";bub.style.top=(p[1]<300?450:130)+"px";}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function meeting(){if(meet)return;meet=true;D.met=true;save();
+go(boss,[50,150]);men.forEach((m,i)=>go(m,seat[i]));
+await wait(1500);say([50,150],"👨‍💼 ম্যানেজার: সবাই রিপোর্ট দাও।");await wait(2500);
+let total=0,bad=0;
+for(let i=0;i<6;i++){const d=get(A[i][0]);total+=d.n;bad+=d.bad;
+men[i].style.fontSize="50px";
+say(seat[i],A[i][1]+" "+A[i][2]+": এই সপ্তাহে ডাক "+d.n+", সমস্যা "+d.bad+"।");
+await wait(2800);men[i].style.fontSize="38px";}
+say([50,150],"👨‍💼 বস, মোট ডাক "+total+", সমস্যা "+bad+"। মিটিং শেষ।");
+await wait(3500);bub.style.display="none";meet=false;
+go(boss,[50,30]);men.forEach((m,i)=>go(m,[desk[i][0],desk[i][1]-22]));}
+function openWork(i){history.back();setTimeout(()=>{
+const x=[...t.querySelectorAll("button")].find(q=>A[i][3].test(q.textContent));
+if(x)x.click();},300);}
+function build(){page=spage();page.style.color="#fff";
+const m=document.createElement("button");m.type="button";
+m.textContent="📋 মিটিং শুরু";m.style.marginLeft="8px";m.onclick=meeting;page.appendChild(m);
+room=document.createElement("div");
+room.style.cssText="position:relative;height:580px;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(90deg,#2b2140,#2b2140 38px,#31264a 38px,#31264a 40px)";
+page.appendChild(room);
+el("",50,215,"width:18%;height:230px;border-radius:50%;background:#8a5a33");
+el("📊",50,305,"font-size:30px");
+seat.forEach(p=>el("🪑",p[0],p[1]+12,"font-size:26px;opacity:.6"));
+el("🪑",50,52,"font-size:32px");el("ম্যানেজার",50,92,"font-size:13px");
+boss=el("👨‍💼",50,30,"font-size:40px;z-index:2");
+A.forEach((a,i)=>{const p=desk[i];
+el("🪑",p[0],p[1],"font-size:34px");
+el("💻",p[0],p[1]+28,"font-size:28px;z-index:3;background:#8a5a33;border-radius:8px;width:74px");
+tags[i]=el("",p[0],p[1]+68,"font-size:12px;width:32%");
+men[i]=el(a[1],p[0],p[1]-22,"font-size:38px;z-index:2");
+men[i].onclick=tags[i].onclick=()=>{if(!meet)openWork(i);};
+if(men[i].animate)men[i].animate([{marginTop:"0px"},{marginTop:"-5px"}],
+{duration:500+i*90,iterations:Infinity,direction:"alternate"});});
+bub=el("",50,130,"display:none;z-index:9;width:80%;background:#fff;color:#111;border-radius:14px;padding:10px");
+setInterval(()=>{if(meet||page.style.display==="none")return;
+const i=Math.floor(Math.random()*6);if(busy[A[i][0]])return;
+go(men[i],[35+Math.random()*30,120+Math.random()*360]);
+setTimeout(()=>{if(!meet)go(men[i],[desk[i][0],desk[i][1]-22]);},3000);},2200);}
 const old=window.fetch;
 window.fetch=async function(u,o){
 let p="";try{p=new URL(u.url||u,location.href).pathname;}catch(e){}
 const a=A.find(x=>x[4].test(p));
 if(!a)return old.apply(this,arguments);
-const k=a[0];busy[k]=(busy[k]||0)+1;draw();
-let ok=false;
+const k=a[0];busy[k]=(busy[k]||0)+1;draw();let ok=false;
 try{const r=await old.apply(this,arguments);ok=r.ok;return r;}
 finally{busy[k]--;const d=get(k);d.err=!ok;if(!ok)d.bad++;save();}};
-const t=document.getElementById("tiles");
 t.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 const a=A.find(x=>x[3].test(b.textContent));if(a){get(a[0]).n++;save();}},true);
 const b=document.createElement("button");b.type="button";
 b.innerHTML="<b>🏢</b>AI<br>Office";
-b.onclick=()=>{if(!page){page=spage();page.style.color="#fff";
-box=document.createElement("div");page.appendChild(box);
-box.onclick=e=>{const g2=box.children[1];if(!g2)return;
-const i=[...g2.children].findIndex(c=>c.contains(e.target));if(i<0)return;
-history.back();setTimeout(()=>{const x=[...t.querySelectorAll("button")].find(q=>A[i][3].test(q.textContent));if(x)x.click();},300);};}
-draw();sopen(page);};
+b.onclick=()=>{if(!page)build();draw();sopen(page);
+if(new Date().getDay()===5&&!D.met)meeting();};
 t.appendChild(b);
 })();
 </script>
