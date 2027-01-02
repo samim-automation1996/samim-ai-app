@@ -1266,7 +1266,10 @@ const a=A.find(x=>x[3].test(b.textContent));if(a){get(a[0]).n++;save();}},true);
 const b=document.createElement("button");b.type="button";
 b.innerHTML="<b>🏢</b>AI<br>Office";
 b.onclick=()=>{if(!page){page=spage();page.style.color="#fff";
-box=document.createElement("div");page.appendChild(box);}
+box=document.createElement("div");page.appendChild(box);
+box.onclick=e=>{const g2=box.children[1];if(!g2)return;
+const i=[...g2.children].findIndex(c=>c.contains(e.target));if(i<0)return;
+history.back();setTimeout(()=>{const x=[...t.querySelectorAll("button")].find(q=>A[i][3].test(q.textContent));if(x)x.click();},300);};}
 draw();sopen(page);};
 t.appendChild(b);
 })();
