@@ -653,10 +653,14 @@ def world_news():
 def say_voice():
     import asyncio, edge_tts
     t = request.args.get("t", "")[:300]
-    v = "bn-BD-PradeepNeural" if request.args.get("v") == "m" else "bn-BD-NabanitaNeural"
+    B, I = "bn-BD-", "bn-IN-"
+    v, p = {"ffd83d": (B+"PradeepNeural", "-15Hz"), "22e6ff": (B+"NabanitaNeural", "+0Hz"),
+            "ff4fd8": (I+"TanishaaNeural", "+0Hz"), "9d7bff": (I+"BashkarNeural", "+0Hz"),
+            "4f8bff": (B+"NabanitaNeural", "+25Hz"), "ffb13d": (I+"TanishaaNeural", "+30Hz"),
+            "4dffa1": (B+"PradeepNeural", "+25Hz")}.get(request.args.get("v"), (B+"NabanitaNeural", "+0Hz"))
     async def make():
         b = b""
-        async for c in edge_tts.Communicate(t, v).stream():
+        async for c in edge_tts.Communicate(t, v, pitch=p).stream():
             if c["type"] == "audio":
                 b += c["data"]
         return b

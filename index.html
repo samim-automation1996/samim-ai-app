@@ -1263,12 +1263,12 @@ let turn=0;const voice=new Audio();
 window.addEventListener("popstate",()=>voice.pause());
 function say(text,c){if(page.style.display==="none")return Promise.resolve();
 bub.textContent=text;bub.style.display="block";bub.style.borderColor=c;
-const v=c==="#ffd83d"||turn++%2?"m":"f";
+const v=c.slice(1);
 return new Promise(res=>{let done=false,tm;
 const end=()=>{if(!done){done=true;clearTimeout(tm);setTimeout(res,400);}};
 const fail=()=>{if(!done){done=true;clearTimeout(tm);voice.pause();phone(text,c).then(res);}};
 tm=setTimeout(fail,12000);
-voice.onplaying=()=>{clearTimeout(tm);tm=setTimeout(end,15000);};
+voice.onplaying=()=>{clearTimeout(tm);tm=setTimeout(end,30000);};
 voice.onended=end;voice.onerror=fail;
 voice.src="https://samim-ai-app.onrender.com/say?v="+v+"&t="+encodeURIComponent(text);
 voice.play().catch(fail);});}
@@ -1287,7 +1287,7 @@ await wait(1600);await say("ম্যানেজার: সবাই রিপ�
 let n=0,bad=0;
 for(let i=0;i<6;i++){const d=get(A[i][0]);n+=d.n;bad+=d.bad;
 bots[i].style.scale="1.35";
-await say(A[i][1]+" রোবট: ডাক "+d.n+", সমস্যা "+d.bad+"।",A[i][2]);bots[i].style.scale="1";}
+await say(line(i),A[i][2]);bots[i].style.scale="1";}
 await say("ম্যানেজার: বস, মোট ডাক "+n+", সমস্যা "+bad+"। মিটিং শেষ।","#ffd83d");bub.style.display="none";meet=false;
 go(boss,[50,8]);bots.forEach((m,i)=>go(m,home(i)));}
 function openWork(i){history.back();setTimeout(()=>{
@@ -1322,7 +1322,7 @@ if(!list.length&&(q.includes(N("সবাই"))||q.includes(N("রিপোর�
 meet=true;
 if(!list.length)await say("বস, আপনি বললেন: "+q+"। কোন রোবটকে ডাকব, নাম বলুন।","#ffd83d");
 for(const i of list){const d=get(A[i][0]);bots[i].style.scale="1.35";
-await say("জি বস, আমি "+A[i][1]+" রোবট। "+ROLE[i]+" এই সপ্তাহে ডাক "+d.n+", সমস্যা "+d.bad+"। "+(d.err?"শেষ কাজটা হয়নি।":"আমি প্রস্তুত।"),A[i][2]);
+await say(line(i),A[i][2]);
 bots[i].style.scale="1";}
 bub.style.display="none";meet=false;}
 function addMic(){const m=document.createElement("button");m.type="button";m.textContent="🎤 কথা বলুন";m.style.marginLeft="8px";
@@ -1333,13 +1333,23 @@ const r=new R();r.lang="bn-IN";bub.textContent="শুনছি... বলুন 
 r.onresult=e=>ask(e.results[0][0].transcript);
 r.onerror=e=>{bub.textContent="শোনা যায়নি: "+e.error;};r.start();};
 page.insertBefore(m,room);}
+const HI=["জি বস, ভয়েস বলছি।","বস, ছবি রোবট হাজির।","অ্যাকশন বস! ভিডিও বলছি।","হ্যালো বস, ফেসবুক থেকে বলছি।","শুভ দিন বস, জন্মদিন রোবট বলছি।","সুরে সুরে সালাম বস, আমি গান রোবট।"];
+function why(i){const d=get(A[i][0]),w=d.why;
+if(w===402)return "সেবার ক্রেডিট শেষ।";
+if(w===502&&(i===0||i===4))return "বাইরের ভয়েস সেবা কাজ করেনি, ক্রেডিট শেষ হতে পারে।";
+if(w>=500)return "সার্ভারে সমস্যা, কোড "+w+"।";
+if(w)return "অনুরোধ বাতিল হয়েছে, কোড "+w+"।";
+if(w===0)return "সার্ভারের সাথে যোগাযোগ হয়নি।";
+return "কারণ জমা নেই, একবার আবার চালান।";}
+function line(i){const d=get(A[i][0]);
+return HI[i]+" "+ROLE[i]+" ডাক "+d.n+" বার। "+(d.err?"সমস্যা আছে। "+why(i):"কোনো সমস্যা নেই।");}
 const old=window.fetch;
 window.fetch=async function(u,o){
 let p="";try{p=new URL(u.url||u,location.href).pathname;}catch(e){}
 const a=A.find(x=>x[4].test(p));
 if(!a)return old.apply(this,arguments);
-const k=a[0];busy[k]=(busy[k]||0)+1;draw();let ok=false;
-try{const r=await old.apply(this,arguments);ok=r.ok;return r;}
+const k=a[0];busy[k]=(busy[k]||0)+1;draw();let ok=false;get(k).why=0;
+try{const r=await old.apply(this,arguments);ok=r.ok;if(!ok)get(k).why=r.status;return r;}
 finally{busy[k]--;const d=get(k);d.err=!ok;if(!ok)d.bad++;save();}};
 t.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 const a=A.find(x=>x[3].test(b.textContent));if(a){get(a[0]).n++;save();}},true);
