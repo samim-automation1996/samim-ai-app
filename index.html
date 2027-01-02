@@ -870,7 +870,6 @@ $("videoRun").addEventListener("click", async () => {
     <p style="margin:18px 0 0;color:#8deee5;font-size:13px">SAMIM AI • Version 2.0</p>
   </section>
 </div>
-\n
 <script>
 (() => {
   const panel = document.getElementById("settingsPanel");
@@ -1072,46 +1071,6 @@ window.addEventListener("click",hit,true);
 window.addEventListener("keydown",hit,true);
 })();
 </script>
-<script id="office">
-(function(){
-const A=[["voice","🎙️","ভয়েস",/Studio/,/tts/],
-["image","🖼️","ছবি",/Image/,/image/],
-["video","🎬","ভিডিও",/Video/,/video/],
-["fb","📣","ফেসবুক",/Facebook/,/fb|facebook/],
-["bday","🎂","জন্মদিন",/Birthday/,/birthday/],
-["song","🎵","গান",/Song/,/song/]];
-let D={};try{D=JSON.parse(localStorage.getItem("office"))||{};}catch(e){}
-const week=Math.floor((Date.now()/86400000+3)/7);
-if(D.week!==week)D={week:week};
-const busy={};let page,box;
-function get(k){return D[k]||(D[k]={n:0,bad:0,err:false});}
-function save(){try{localStorage.setItem("office",JSON.stringify(D));}catch(e){}draw();}
-function draw(){if(!box)return;
-let total=0,bad=0,h="";
-A.forEach(a=>{const d=get(a[0]);total+=d.n;bad+=d.bad;
-const st=busy[a[0]]?"⏳ কাজ করছে":d.err?"⚠️ সমস্যা":"✅ ফ্রি";
-h+='<div style="background:#171d45;border-radius:16px;padding:12px;text-align:center"><div style="font-size:34px">'+a[1]+'</div><b>'+a[2]+' কর্মী</b><div>'+st+'</div><small>এই সপ্তাহে ডাক: '+d.n+'</small></div>';});
-box.innerHTML='<div style="background:#252d63;border-radius:16px;padding:12px;margin-bottom:10px">👨‍💼 <b>ম্যানেজার:</b> বস, এই সপ্তাহে মোট ডাক '+total+' বার, সমস্যা '+bad+' বার।</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+h+'</div>';}
-const old=window.fetch;
-window.fetch=async function(u,o){
-let p="";try{p=new URL(u.url||u,location.href).pathname;}catch(e){}
-const a=A.find(x=>x[4].test(p));
-if(!a)return old.apply(this,arguments);
-const k=a[0];busy[k]=(busy[k]||0)+1;draw();
-let ok=false;
-try{const r=await old.apply(this,arguments);ok=r.ok;return r;}
-finally{busy[k]--;const d=get(k);d.err=!ok;if(!ok)d.bad++;save();}};
-const t=document.getElementById("tiles");
-t.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-const a=A.find(x=>x[3].test(b.textContent));if(a){get(a[0]).n++;save();}},true);
-const b=document.createElement("button");b.type="button";
-b.innerHTML="<b>🏢</b>AI<br>Office";
-b.onclick=()=>{if(!page){page=spage();page.style.color="#fff";
-box=document.createElement("div");page.appendChild(box);}
-draw();sopen(page);};
-t.appendChild(b);
-})();
-</script>
 </body>
 </html>
 <!-- SAMIM-CLEAN -->
@@ -1272,3 +1231,43 @@ p.insertAdjacentHTML("beforeend",'<h2 style="color:#fff">আপনার না�
 })();
 </script>
 <script>fetch("https://samim-ai-app.onrender.com/health").catch(()=>{});</script>
+<script id="office">
+(function(){
+const A=[["voice","🎙️","ভয়েস",/Studio/,/tts/],
+["image","🖼️","ছবি",/Image/,/image/],
+["video","🎬","ভিডিও",/Video/,/video/],
+["fb","📣","ফেসবুক",/Facebook/,/fb|facebook/],
+["bday","🎂","জন্মদিন",/Birthday/,/birthday/],
+["song","🎵","গান",/Song/,/song/]];
+let D={};try{D=JSON.parse(localStorage.getItem("office"))||{};}catch(e){}
+const week=Math.floor((Date.now()/86400000+3)/7);
+if(D.week!==week)D={week:week};
+const busy={};let page,box;
+function get(k){return D[k]||(D[k]={n:0,bad:0,err:false});}
+function save(){try{localStorage.setItem("office",JSON.stringify(D));}catch(e){}draw();}
+function draw(){if(!box)return;
+let total=0,bad=0,h="";
+A.forEach(a=>{const d=get(a[0]);total+=d.n;bad+=d.bad;
+const st=busy[a[0]]?"⏳ কাজ করছে":d.err?"⚠️ সমস্যা":"✅ ফ্রি";
+h+='<div style="background:#171d45;border-radius:16px;padding:12px;text-align:center"><div style="font-size:34px">'+a[1]+'</div><b>'+a[2]+' কর্মী</b><div>'+st+'</div><small>এই সপ্তাহে ডাক: '+d.n+'</small></div>';});
+box.innerHTML='<div style="background:#252d63;border-radius:16px;padding:12px;margin-bottom:10px">👨‍💼 <b>ম্যানেজার:</b> বস, এই সপ্তাহে মোট ডাক '+total+' বার, সমস্যা '+bad+' বার।</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+h+'</div>';}
+const old=window.fetch;
+window.fetch=async function(u,o){
+let p="";try{p=new URL(u.url||u,location.href).pathname;}catch(e){}
+const a=A.find(x=>x[4].test(p));
+if(!a)return old.apply(this,arguments);
+const k=a[0];busy[k]=(busy[k]||0)+1;draw();
+let ok=false;
+try{const r=await old.apply(this,arguments);ok=r.ok;return r;}
+finally{busy[k]--;const d=get(k);d.err=!ok;if(!ok)d.bad++;save();}};
+const t=document.getElementById("tiles");
+t.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+const a=A.find(x=>x[3].test(b.textContent));if(a){get(a[0]).n++;save();}},true);
+const b=document.createElement("button");b.type="button";
+b.innerHTML="<b>🏢</b>AI<br>Office";
+b.onclick=()=>{if(!page){page=spage();page.style.color="#fff";
+box=document.createElement("div");page.appendChild(box);}
+draw();sopen(page);};
+t.appendChild(b);
+})();
+</script>
