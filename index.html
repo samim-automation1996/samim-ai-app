@@ -1370,12 +1370,31 @@ else{await say("জি বস, "+A[i][1]+" টুল খুলছি।",A[i][2]
 const id={1:"imagePrompt",3:"fbTopic"}[i];
 if(id)setTimeout(()=>{const x=document.getElementById(id);if(x){x.value=body;x.dispatchEvent(new Event("input",{bubbles:true}));}},900);}
 bub.style.display="none";meet=false;}
+const WHO=["voice","image","video","fb","bday","song"];
+async function order(q){q=q.trim();if(meet||!q)return;meet=true;
+await say("জি বস, কাজটা বুঝে নিচ্ছি।","#ffd83d");
+let j;try{const r=await fetch("https://samim-ai-app.onrender.com/boss?q="+encodeURIComponent(q));
+j=await r.json();if(!r.ok)throw 0;}
+catch(e){await say("বস, এখন কাজ বুঝতে পারলাম না। একটু পরে দিন।","#ffd83d");bub.style.display="none";meet=false;return;}
+const i=WHO.indexOf(j.agent);
+if(i<0){await say("বস, এই কাজের রোবট আমাদের নেই।","#ffd83d");}
+else{await say("এটা "+A[i][1]+" রোবটের কাজ।","#ffd83d");
+if(i===3){const d=get("fb");d.n++;d.err=false;save();
+let out=document.getElementById("officeOut");
+if(!out){out=document.createElement("div");out.id="officeOut";
+out.style.cssText="margin-top:10px;padding:12px;border:1px solid #22e6ff;border-radius:16px;white-space:pre-wrap";page.appendChild(out);}
+const post=String(j.post||"");out.textContent=post;
+const c=document.createElement("button");c.type="button";c.textContent="📋 Copy";
+c.style.display="block";c.onclick=()=>navigator.clipboard.writeText(post);out.appendChild(c);
+await say("বস, যাচাই করে পোস্ট রেডি করেছি। "+(j.note||""),"#ffd83d");}
+else{meet=false;await work(A[i][1]+": "+(j.body||q));return;}}
+bub.style.display="none";meet=false;}
 function addTask(){const w=document.createElement("div");w.style.cssText="display:flex;gap:8px;margin-bottom:10px";
-const x=document.createElement("input");x.placeholder="যেমন: জন্মদিন: রহিম";
+const x=document.createElement("input");x.placeholder="বস, কী কাজ করতে হবে লিখুন";
 x.style.cssText="flex:1;min-width:0;padding:12px;border-radius:20px;border:1px solid #22e6ff;background:#0b1030;color:#fff";
 const b=document.createElement("button");b.type="button";b.textContent="কাজ দিন";
 b.style.cssText="padding:10px 16px;border:0;border-radius:20px;background:#22e6ff;color:#000";
-b.onclick=()=>{work(x.value);x.value="";};w.append(x,b);page.insertBefore(w,room);}
+b.onclick=()=>{order(x.value);x.value="";};w.append(x,b);page.insertBefore(w,room);}
 function addMic(){const m=document.createElement("button");m.type="button";m.textContent="🎤 কথা বলুন";m.style.marginLeft="8px";
 m.onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;
 bub.style.display="block";if(!R){bub.textContent="এই ব্রাউজারে মাইক চলে না।";return;}

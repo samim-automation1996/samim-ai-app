@@ -669,3 +669,36 @@ def say_voice():
     except Exception as e:
         print("Say error:", e)
         return jsonify({"error": "say failed"}), 502
+
+@app.route("/boss")
+def boss_order():
+    q = request.args.get("q", "")[:500]
+    url = ("https://generativelanguage.googleapis.com/v1beta/models/"
+           + GEMINI_MODEL + ":generateContent")
+    head = {"Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY}
+    def ai(p):
+        b = {"contents": [{"parts": [{"text": p}]}],
+             "generationConfig": {"responseMimeType": "application/json"}}
+        r = urllib.request.Request(url, json.dumps(b).encode(), head)
+        with urllib.request.urlopen(r, timeout=60) as x:
+            d = json.loads(x.read())
+        return json.loads(d["candidates"][0]["content"]["parts"][0]["text"])
+    try:
+        out = ai("You manage workers: voice (read text aloud), image, video, "
+                 "fb (write a post), bday (birthday wish), song, none. "
+                 "Reply JSON {agent, body, post}. body: text to read, image "
+                 "description, birthday name, or topic. post: only for fb, a "
+                 "short Bengali post that follows the order. Order: " + q)
+        if out.get("agent") == "fb":
+            c = ai("Check this Bengali post for spelling, grammar, made-up facts "
+                   "and whether it follows the order. Fix it. Reply JSON "
+                   "{post, note}; note: one Bengali line on what you fixed. "
+                   "Order: " + q + " Post: " + str(out.get("post")))
+            out.update(c)
+        code = 200
+    except Exception as e:
+        print("Boss error:", e)
+        out, code = {"error": str(e)[:100]}, 502
+    res = jsonify(out)
+    res.headers["Access-Control-Allow-Origin"] = "*"
+    return res, code
