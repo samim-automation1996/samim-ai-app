@@ -1325,6 +1325,24 @@ for(const i of list){const d=get(A[i][0]);bots[i].style.scale="1.35";
 await say(line(i),A[i][2]);
 bots[i].style.scale="1";}
 bub.style.display="none";meet=false;}
+async function work(q){if(meet)return;q=N(q.trim());if(!q)return;
+const c=q.indexOf(":"),head=c>0?q.slice(0,c):q,body=c>0?q.slice(c+1).trim():q;
+const i=KEY.findIndex(k=>new RegExp(N(k),"i").test(head));
+meet=true;
+if(i<0){await say("বস, কার কাজ বুঝিনি। শুরুতে রোবটের নাম লিখুন।","#ffd83d");}
+else if(i===0||i===4){const d=get(A[i][0]);d.n++;d.err=false;save();
+const text=i===4?"শুভ জন্মদিন, "+body+"! তোমার জীবন সুখ আর আনন্দে ভরে উঠুক।":body;
+bots[i].style.scale="1.35";await say(text.slice(0,300),A[i][2]);bots[i].style.scale="1";}
+else{await say("জি বস, "+A[i][1]+" টুল খুলছি।",A[i][2]);openWork(i);
+const id={1:"imagePrompt",3:"fbTopic"}[i];
+if(id)setTimeout(()=>{const x=document.getElementById(id);if(x){x.value=body;x.dispatchEvent(new Event("input",{bubbles:true}));}},900);}
+bub.style.display="none";meet=false;}
+function addTask(){const w=document.createElement("div");w.style.cssText="display:flex;gap:8px;margin-bottom:10px";
+const x=document.createElement("input");x.placeholder="যেমন: জন্মদিন: রহিম";
+x.style.cssText="flex:1;min-width:0;padding:12px;border-radius:20px;border:1px solid #22e6ff;background:#0b1030;color:#fff";
+const b=document.createElement("button");b.type="button";b.textContent="কাজ দিন";
+b.style.cssText="padding:10px 16px;border:0;border-radius:20px;background:#22e6ff;color:#000";
+b.onclick=()=>{work(x.value);x.value="";};w.append(x,b);page.insertBefore(w,room);}
 function addMic(){const m=document.createElement("button");m.type="button";m.textContent="🎤 কথা বলুন";m.style.marginLeft="8px";
 m.onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;
 bub.style.display="block";if(!R){bub.textContent="এই ব্রাউজারে মাইক চলে না।";return;}
@@ -1332,7 +1350,7 @@ if(meet)return;voice.pause();speechSynthesis.cancel();
 const r=new R();r.lang="bn-IN";bub.textContent="শুনছি... বলুন বস";
 r.onresult=e=>ask(e.results[0][0].transcript);
 r.onerror=e=>{bub.textContent="শোনা যায়নি: "+e.error;};r.start();};
-page.insertBefore(m,room);}
+page.insertBefore(m,room);addTask();}
 const HI=["জি বস, ভয়েস বলছি।","বস, ছবি রোবট হাজির।","অ্যাকশন বস! ভিডিও বলছি।","হ্যালো বস, ফেসবুক থেকে বলছি।","শুভ দিন বস, জন্মদিন রোবট বলছি।","সুরে সুরে সালাম বস, আমি গান রোবট।"];
 function why(i){const d=get(A[i][0]),w=d.why;
 if(w===402)return "সেবার ক্রেডিট শেষ।";
